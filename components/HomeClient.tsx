@@ -1,0 +1,153 @@
+"use client";
+import { useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import type { GameState } from "@/lib/state";
+import { COUNTIES, COUNTIES_SORTED, COUNTY_BY_CODE } from "@/lib/counties";
+import RomaniaMap from "./RomaniaMap";
+import Countdown from "./Countdown";
+import VoteModal from "./VoteModal";
+import { BallotBox, Bulb } from "./Icons";
+import { plural } from "@/lib/format";
+
+export default function HomeClient({
+  state, turnstileSiteKey, networkHome,
+}: { state: GameState; turnstileSiteKey: string | null; networkHome: string | null }) {
+  const eliminated = useMemo(() => new Set(state.eliminated.map((e) => e.code)), [state.eliminated]);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const panel = useRef<HTMLElement>(null);
+
+  function pick(code: string) {
+    setSelected((s) => (s === code ? null : code));
+    // On phones the panel sits below the map: bring it into view.
+    if (window.matchMedia("(max-width: 1020px)").matches) {
+      setTimeout(() => panel.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+    }
+  }
+
+  const round = state.round;
+  const started = round ? new Date(round.startsAt).getTime() <= new Date(state.serverNow).getTime() : false;
+  const county = selected ? COUNTY_BY_CODE[selected] : null;
+  const voted = state.myVote;
+  const remaining = COUNTIES.length - eliminated.size;
+  const lastOut = state.eliminated[0];
+  const fact = county?.fact ?? (lastOut ? `Runda trecută a ieșit din joc ${COUNTY_BY_CODE[lastOut.code]?.name}.` : null);
+
+  return (
+    <>
+      {state.gameOver && state.survivor && (
+        <div className="banner banner-win">
+          <span className="display">🏆 {COUNTY_BY_CODE[state.survivor].name} a rămas ultimul în joc!</span>
+          <span>Jocul s-a încheiat după {state.eliminated.length} runde. Mulțumim tuturor celor care au votat.</span>
+        </div>
+      )}
+
+      <div className="home-grid">
+        <section className="card map-card" aria-label="Harta">
+          <RomaniaMap
+            eliminated={eliminated}
+            selected={selected}
+            mine={voted?.target}
+            onSelect={pick}
+          />
+          <div className="legend">
+            <span><i className="dot in" /> În joc ({remaining})</span>
+            <span><i className="dot out" /> Eliminat ({eliminated.size})</span>
+            <span><i className="dot sel" /> Selectat</span>
+            {voted && <span><i className="dot mine" /> Votul tău</span>}
+          </div>
+        </section>
+
+        <aside className="side">
+          <section className="card countdown-card" ref={panel}>
+            {round && started && (
+              <>
+                <h3>Runda {round.number} se închide în</h3>
+                <Countdown to={round.endsAt} serverNow={state.serverNow} />
+              </>
+            )}
+            {round && !started && (
+              <>
+                <h3>Jocul începe în</h3>
+                <Countdown to={round.startsAt} serverNow={state.serverNow} />
+              </>
+            )}
+            {!round && <h3 style={{ marginBottom: 24 }}>Jocul s-a încheiat.</h3>}
+            {round && started && (
+              <p className="vote-count">
+                🗳️ <b>{plural(state.votesThisRound, "vot", "voturi")}</b>{" "}
+                {state.daily ? "azi" : "în runda asta"}
+                {state.votesThisRound === 0 && " · fii primul!"}
+              </p>
+            )}
+            <hr className="hr" />
+
+            {voted && (
+              <div className="voted-box">
+                ✅ Ai votat în runda asta: <b>{COUNTY_BY_CODE[voted.target]?.name}</b>.{" "}
+                <Link href={`/comentarii?judet=${voted.target}`} style={{ textDecoration: "underline" }}>
+                  Vezi ce zic alții
+                </Link>
+              </div>
+            )}
+
+            {county ? (
+              <>
+                <div className="selected-label display">Județul selectat:</div>
+                <div className="selected-name">{county.name}</div>
+                <p className="selected-tag">{county.tagline}</p>
+              </>
+            ) : (
+              <>
+                <div className="selected-label display">Alege un județ</div>
+                <p className="selected-tag" style={{ marginTop: 8, marginBottom: 0 }}>
+                  Apasă pe hartă sau alege din listă.
+                </p>
+                <select
+                  className="picker"
+                  value=""
+                  onChange={(e) => setSelected(e.target.value)}
+                  aria-label="Alege un județ"
+                >
+                  <option value="" disabled>Toate județele în joc…</option>
+                  {COUNTIES_SORTED.filter((c) => !eliminated.has(c.code)).map((c) => (
+                    <option key={c.code} value={c.code}>{c.name}</option>
+                  ))}
+                </select>
+              </>
+            )}
+
+            <button
+              className="btn"
+              disabled={!county || !!voted || !round || !started}
+              onClick={() => setOpen(true)}
+            >
+              <BallotBox size={36} />
+              {voted ? "Ai votat deja" : "Votează eliminarea"}
+            </button>
+          </section>
+
+          {fact && (
+            <section className="card fact-card">
+              <Bulb size={54} />
+              <div>
+                <h3>Știai că?</h3>
+                <p>{fact}</p>
+              </div>
+            </section>
+          )}
+        </aside>
+      </div>
+
+      {open && selected && (
+        <VoteModal
+          target={selected}
+          lockedHome={state.myHome}
+          networkHome={networkHome}
+          turnstileSiteKey={turnstileSiteKey}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
+  );
+}

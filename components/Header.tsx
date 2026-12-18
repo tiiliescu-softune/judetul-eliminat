@@ -1,0 +1,27 @@
+import Link from "next/link";
+import { Logo, Trophy } from "./Icons";
+import { tagline } from "@/lib/config";
+import Nav from "./Nav";
+
+export default function Header({ round, gameOver }: { round: number | null; gameOver?: boolean }) {
+  return (
+    <>
+      <header className="site-header">
+        <Link href="/" className="brand" aria-label="Județul Eliminat – acasă">
+          <Logo size={88} />
+          <span className="brand-title display">Județul Eliminat</span>
+        </Link>
+        <p className="brand-tagline">
+          {tagline()}
+          <br />
+          România mai veselă.
+        </p>
+        <div className="round-pill">
+          <Trophy size={26} />
+          <span className="display-sm">{gameOver ? "Final" : round ? `Runda ${round}` : "Începe curând"}</span>
+        </div>
+      </header>
+      <Nav />
+    </>
+  );
+}

@@ -1,0 +1,27 @@
+import type { Metadata, Viewport } from "next";
+import "@fontsource/anton/400.css";
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/inter/700.css";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "Județul Eliminat – votează ce județ iese din joc",
+  description: "Un joc de umor: în fiecare rundă, România votează un județ care iese din joc. Vot anonim, cu motiv.",
+  openGraph: { title: "Județul Eliminat", description: "Un județ pe rundă. România mai veselă.", locale: "ro_RO" },
+};
+
+export const viewport: Viewport = { themeColor: "#f4efe8" };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="ro">
+      <body>
+        <div className="page">{children}</div>
+        <footer className="site-footer">
+          Joc de umor, fără nicio intenție reală. Voturile și comentariile sunt anonime.
+        </footer>
+      </body>
+    </html>
+  );
+}
