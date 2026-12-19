@@ -1,4 +1,4 @@
--- Județul Eliminat: database schema (PostgreSQL 14+ / Supabase)
+-- Ultimul Județ: database schema (PostgreSQL 14+ / Supabase)
 -- Safe to run more than once, and upgrades databases created by earlier versions.
 
 create table if not exists rounds (

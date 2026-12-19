@@ -8,9 +8,9 @@ import IdentitySync from "@/components/IdentitySync";
 import { hasVoterCookie } from "@/lib/identity";
 
 export const metadata: Metadata = {
-  title: "Județul Eliminat – votează ce județ iese din joc",
+  title: "Ultimul Județ – votează ce județ iese din joc",
   description: "Un joc de umor: în fiecare rundă, România votează un județ care iese din joc. Vot anonim, cu motiv.",
-  openGraph: { title: "Județul Eliminat", description: "Un județ pe rundă. România mai veselă.", locale: "ro_RO" },
+  openGraph: { title: "Ultimul Județ", description: "Un județ pe rundă. România mai veselă.", locale: "ro_RO" },
 };
 
 export const viewport: Viewport = { themeColor: "#f4efe8" };

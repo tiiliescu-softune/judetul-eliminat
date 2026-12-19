@@ -7,9 +7,10 @@ export default function Header({ round, gameOver }: { round: number | null; game
   return (
     <>
       <header className="site-header">
-        <Link href="/" className="brand" aria-label="Județul Eliminat – acasă">
+        <Link href="/" className="brand" aria-label="Ultimul Județ – acasă">
           <Logo size={88} />
-          <span className="brand-title display">Județul Eliminat</span>
+          <span className="brand-title display">Ultimul Județ</span>
+          <span className="beta-stamp" aria-label="versiune beta">Beta</span>
         </Link>
         <p className="brand-tagline">
           {tagline()}

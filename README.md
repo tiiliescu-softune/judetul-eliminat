@@ -1,4 +1,4 @@
-# Județul Eliminat 🇷🇴
+# Ultimul Județ 🇷🇴
 
 Joc de umor: în fiecare rundă (o zi, o săptămână – configurabil), vizitatorii votează un județ care „iese” din România. Județul cu cele mai multe voturi devine gri pe hartă, apoi votarea se resetează. Ultimul județ rămas câștigă.
 
@@ -52,8 +52,8 @@ Nu e nevoie de un server care rulează continuu: prima cerere după expirarea un
 
 ## Anti-fraudă: cum se numără votanții
 
-1. **Cookie anonim (identitatea principală).** La primul vot sau „râs”, serverul pune în browser un ID aleatoriu, semnat cu `APP_SECRET` (nu poate fi falsificat) și marcat `HttpOnly`. În baza de date ajunge doar un hash al lui. Regula: **un vot per browser per rundă**, un râs per browser per comentariu.
-2. **Limită largă per IP.** Cine își șterge cookie-urile sau deschide o fereastră privată primește un ID nou, așa că mai există o limită: cel mult `VOTES_PER_IP` voturi (implicit 8) de pe același IP într-o rundă, ca o familie sau un birou pe aceeași rețea să poată vota toți. IP-ul se păstrează doar ca hash.
+1. **Cookie anonim (identitatea principală).** La primul vot sau „râs”, serverul îi dă browserului un ID aleatoriu, semnat cu `APP_SECRET` (nu poate fi falsificat). ID-ul e ținut într-un cookie `HttpOnly` și, ca rezervă, în `localStorage`, pentru că browserele din aplicațiile de chat (Messenger, Instagram etc.) pierd des cookie-urile între vizite. Dacă cookie-ul dispare, site-ul îl pune la loc din rezervă. În baza de date ajunge doar un hash. Regula: **un vot per browser per rundă**, un râs per browser per comentariu.
+2. **Limită largă per IP.** Cine își șterge cookie-urile sau deschide o fereastră privată primește un ID nou, așa că mai există o limită: cel mult `VOTES_PER_IP` voturi (implicit 8) din aceeași rețea într-o rundă (aceeași adresă IPv4 sau același prefix /64 la IPv6, pentru că telefoanele își schimbă des adresa IPv6), ca o familie sau un birou pe aceeași rețea să poată vota toți. IP-ul se păstrează doar ca hash.
 3. **Cloudflare Turnstile** pe formularul de vot oprește scripturile și roboții. E gratuit și, pentru majoritatea oamenilor, invizibil.
    - Intră pe [dash.cloudflare.com](https://dash.cloudflare.com) → **Turnstile** → *Add widget*, pune domeniul site-ului (și `localhost` dacă vrei să-l încerci local), modul *Managed*.
    - Copiază *Site Key* în `TURNSTILE_SITE_KEY` și *Secret Key* în `TURNSTILE_SECRET_KEY`.
