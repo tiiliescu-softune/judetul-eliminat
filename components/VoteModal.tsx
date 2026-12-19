@@ -6,6 +6,7 @@ import { COUNTIES_SORTED, COUNTY_BY_CODE } from "@/lib/counties";
 import { BallotBox, Close, Info } from "./Icons";
 import Turnstile from "./Turnstile";
 import { countyAt } from "@/lib/locate";
+import { saveVoterToken, voterHeaders } from "@/lib/voter-client";
 
 const MAX = 280;
 
@@ -92,11 +93,12 @@ export default function VoteModal({ target, lockedHome, networkHome, turnstileSi
     try {
       const res = await fetch("/api/vote", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: voterHeaders({ "content-type": "application/json" }),
         body: JSON.stringify({ target, home, comment, turnstileToken: token }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "A apărut o eroare.");
+      saveVoterToken(data.voterToken);
       try {
         localStorage.setItem("home-county", home);
       } catch {}

@@ -9,7 +9,11 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     assertSameOrigin(req);
     const { id } = await ctx.params;
     const who = await ensureIdentity();
-    return json(await toggleLaugh(id, who.voterHash, who.ipHash));
+    try {
+      return json({ ...(await toggleLaugh(id, who.voterHash, who.ipHash)), voterToken: who.token });
+    } catch (e) {
+      return handleError(e);
+    }
   } catch (e) {
     return handleError(e);
   }

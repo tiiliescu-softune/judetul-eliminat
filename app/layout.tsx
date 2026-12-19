@@ -4,6 +4,8 @@ import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/700.css";
 import "./globals.css";
+import IdentitySync from "@/components/IdentitySync";
+import { hasVoterCookie } from "@/lib/identity";
 
 export const metadata: Metadata = {
   title: "Județul Eliminat – votează ce județ iese din joc",
@@ -13,11 +15,12 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#f4efe8" };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ro">
       <body>
         <div className="page">{children}</div>
+        <IdentitySync hasCookie={await hasVoterCookie()} />
         <footer className="site-footer">
           Joc de umor, fără nicio intenție reală. Voturile și comentariile sunt anonime.
         </footer>

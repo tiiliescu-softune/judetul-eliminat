@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { COUNTIES_SORTED, COUNTY_BY_CODE } from "@/lib/counties";
 import { ago, num, plural } from "@/lib/format";
+import { saveVoterToken, voterHeaders } from "@/lib/voter-client";
 import { ArrowLeft, Clock, Incognito, Laugh, LaughCircle } from "./Icons";
 
 type Item = {
@@ -62,13 +63,14 @@ export default function CommentsClient({
     }
     // optimistic update
     setItems((xs) => xs.map((c) => (c.id === id ? { ...c, laughed: !c.laughed, laughs: c.laughs + (c.laughed ? -1 : 1) } : c)));
-    const res = await fetch(`/api/comments/${id}/laugh`, { method: "POST" });
+    const res = await fetch(`/api/comments/${id}/laugh`, { method: "POST", headers: voterHeaders() });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       flash(data.error || "Nu a mers. Încearcă din nou.");
       setItems((xs) => xs.map((c) => (c.id === id ? { ...c, laughed: !c.laughed, laughs: c.laughs + (c.laughed ? -1 : 1) } : c)));
       return;
     }
+    saveVoterToken(data.voterToken);
     setItems((xs) => xs.map((c) => (c.id === id ? { ...c, laughs: data.laughs, laughed: data.laughed } : c)));
     if (data.round === round && typeof data.left === "number") setLeft(data.left);
   }

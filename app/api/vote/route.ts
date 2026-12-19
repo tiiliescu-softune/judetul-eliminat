@@ -20,7 +20,7 @@ export async function POST(req: Request) {
       voterHash: who.voterHash,
       ipHash: who.ipHash,
     });
-    return json({ ok: true, ...res });
+    return json({ ok: true, ...res, voterToken: who.token });
   } catch (e) {
     return handleError(e);
   }
