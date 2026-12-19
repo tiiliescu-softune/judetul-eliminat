@@ -440,3 +440,17 @@ select.input { appearance: none; padding-right: 48px;
 .comment { grid-template-columns: 84px 240px 1fr auto; }
 .who b { font-size: 26px; }
 @media (max-width: 1020px) { .comment { grid-template-columns: 64px 1fr auto; } }
+
+/* Random prompt above the map */
+.vote-prompt {
+  font-size: clamp(28px, 3.4vw, 46px);
+  line-height: 1.18;
+  margin: 0 0 20px;
+  min-height: 1.1em;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.vote-prompt.show { opacity: 1; transform: none; }
+.vote-prompt::before { content: "🎲 "; }
+@media (max-width: 760px) { .vote-prompt { font-size: 26px; line-height: 1.22; margin-bottom: 14px; } }

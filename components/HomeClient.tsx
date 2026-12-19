@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { GameState } from "@/lib/state";
 import { COUNTIES, COUNTIES_SORTED, COUNTY_BY_CODE } from "@/lib/counties";
@@ -9,6 +9,7 @@ import VoteModal from "./VoteModal";
 import { BallotBox, Bulb } from "./Icons";
 import { plural } from "@/lib/format";
 import { nickEmoji } from "@/lib/animals";
+import { pickPrompt } from "@/lib/prompts";
 
 export default function HomeClient({
   state, turnstileSiteKey, networkHome,
@@ -31,6 +32,13 @@ export default function HomeClient({
   const county = selected ? COUNTY_BY_CODE[selected] : null;
   const voted = state.myVote;
   const remaining = COUNTIES.length - eliminated.size;
+  const canVote = !!round && started && !voted;
+
+  // One random prompt per visit, picked in the browser so auto-refreshes don't change it.
+  const [prompt, setPrompt] = useState<string | null>(null);
+  useEffect(() => {
+    if (canVote && round && !prompt) setPrompt(pickPrompt(round.number, remaining));
+  }, [canVote, round, remaining, prompt]);
   const lastOut = state.eliminated[0];
   const fact = county?.fact ?? (lastOut ? `Runda trecută a ieșit din joc ${COUNTY_BY_CODE[lastOut.code]?.name}.` : null);
 
@@ -41,6 +49,12 @@ export default function HomeClient({
           <span className="display">🏆 {COUNTY_BY_CODE[state.survivor].name} a rămas ultimul în joc!</span>
           <span>Jocul s-a încheiat după {state.eliminated.length} runde. Mulțumim tuturor celor care au votat.</span>
         </div>
+      )}
+
+      {canVote && (
+        <h2 className={"vote-prompt" + (prompt ? " show" : "")} aria-live="polite">
+          {prompt ?? "\u00a0"}
+        </h2>
       )}
 
       <div className="home-grid">
