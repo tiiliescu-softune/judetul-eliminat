@@ -94,7 +94,7 @@ export default async function ResultsPage() {
                         Eliminat mai ales de {byWho[e.round].slice(0, 3).map((w) => countyName(w.home)).join(", ")}
                       </span>
                     )}
-                    {best[e.code] && <span className="quote">„{best[e.code]}”</span>}
+                    {best[e.code] && <span className="quote">„{best[e.code].body}” <i>– {best[e.code].nick}</i></span>}
                   </div>
                   <span className="pill" title={plural(e.votes, "vot", "voturi")}>Runda {e.round}</span>
                 </div>

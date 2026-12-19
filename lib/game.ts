@@ -2,6 +2,7 @@ import type postgres from "postgres";
 import { sql } from "./db";
 import { COMMENT_MAX, FIRST_ROUND_START, LAUGHS_PER_IP, LAUGHS_PER_ROUND, ROUND_MS, VOTES_PER_IP } from "./config";
 import { COUNTIES, COUNTY_BY_CODE } from "./counties";
+import { nicknameFor } from "./nickname";
 
 export type Round = {
   id: number;
@@ -144,7 +145,7 @@ export async function castVote(input: {
   comment: unknown;
   voterHash: string;
   ipHash: string;
-}): Promise<{ round: number; home: string }> {
+}): Promise<{ round: number; home: string; nick: string }> {
   const target = String(input.target || "");
   if (!COUNTY_BY_CODE[target]) throw new GameError("Alege un județ valid.");
   const body = cleanComment(input.comment);
@@ -193,7 +194,7 @@ export async function castVote(input: {
         values (${vote.id}, ${round.id}, ${target}, ${body})`;
     }
   });
-  return { round: round.number, home };
+  return { round: round.number, home, nick: nicknameFor(input.voterHash) };
 }
 
 // ---------------------------------------------------------------------------
@@ -211,6 +212,7 @@ export type CommentRow = {
   laughed: boolean;
   mine: boolean;
   canLaugh: boolean; // the viewer voted in this comment's round
+  nick: string; // author's nickname, e.g. "Ursu 417"
 };
 
 export async function listComments(opts: {
@@ -231,9 +233,9 @@ export async function listComments(opts: {
     ${county ? sql`and c.target_county = ${county}` : sql``}`;
   const order = opts.sort === "new" ? sql`c.id desc` : sql`c.laughs desc, c.id desc`;
 
-  const items = await sql<CommentRow[]>`
+  const rows = await sql<(Omit<CommentRow, "nick"> & { author: string })[]>`
     select c.id::text as id, c.body, c.laughs, c.created_at, c.target_county as target,
-      v.home_county as home, r.number as round,
+      v.home_county as home, r.number as round, v.voter_hash as author,
       exists (select 1 from laughs l where l.comment_id = c.id and l.voter_hash = ${viewer}) as laughed,
       (v.voter_hash = ${viewer}) as mine,
       exists (select 1 from votes mv where mv.round_id = c.round_id and mv.voter_hash = ${viewer}) as "canLaugh"
@@ -245,6 +247,8 @@ export async function listComments(opts: {
     limit ${limit} offset ${offset}`;
   const [{ total }] = await sql<{ total: number }[]>`
     select count(*)::int as total from comments c ${where}`;
+  // Replace the author's voter hash with their nickname: the hash never leaves the server.
+  const items: CommentRow[] = rows.map(({ author, ...c }) => ({ ...c, nick: nicknameFor(author) }));
   return { items, total };
 }
 
@@ -387,11 +391,13 @@ export async function eliminators(): Promise<Record<number, { home: string; vote
 }
 
 /** Top comment (most laughs) for each eliminated county, from the round that eliminated it. */
-export async function bestEliminationComments(): Promise<Record<string, string>> {
-  const rows = await sql<{ code: string; body: string }[]>`
-    select distinct on (r.id) r.eliminated_county as code, c.body
-    from rounds r join comments c on c.round_id = r.id and c.target_county = r.eliminated_county
+export async function bestEliminationComments(): Promise<Record<string, { body: string; nick: string }>> {
+  const rows = await sql<{ code: string; body: string; author: string }[]>`
+    select distinct on (r.id) r.eliminated_county as code, c.body, v.voter_hash as author
+    from rounds r
+    join comments c on c.round_id = r.id and c.target_county = r.eliminated_county
+    join votes v on v.id = c.vote_id
     where r.eliminated_county is not null and not c.hidden
     order by r.id, c.laughs desc, c.id`;
-  return Object.fromEntries(rows.map((r) => [r.code, r.body]));
+  return Object.fromEntries(rows.map((r) => [r.code, { body: r.body, nick: nicknameFor(r.author) }]));
 }

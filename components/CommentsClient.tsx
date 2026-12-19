@@ -5,11 +5,12 @@ import { useRouter } from "next/navigation";
 import { COUNTIES_SORTED, COUNTY_BY_CODE } from "@/lib/counties";
 import { ago, num, plural } from "@/lib/format";
 import { saveVoterToken, voterHeaders } from "@/lib/voter-client";
+import { nickEmoji } from "@/lib/animals";
 import { ArrowLeft, Clock, Incognito, Laugh, LaughCircle } from "./Icons";
 
 type Item = {
   id: string; body: string; laughs: number; created_at: string; target: string;
-  home: string; round: number; laughed: boolean; mine: boolean; canLaugh: boolean;
+  home: string; round: number; laughed: boolean; mine: boolean; canLaugh: boolean; nick: string;
 };
 
 type Props = {
@@ -159,9 +160,11 @@ export default function CommentsClient({
         <div className="comment-list">
           {items.map((c) => (
             <article key={c.id} className="comment">
-              <div className="avatar"><Incognito /></div>
+              <div className="avatar">
+                {nickEmoji(c.nick) ? <span className="avatar-emoji" aria-hidden>{nickEmoji(c.nick)}</span> : <Incognito />}
+              </div>
               <div className="who">
-                <b>Anonim</b>
+                <b>{c.nick}{c.mine && <span className="you"> (tu)</span>}</b>
                 <span>din {COUNTY_BY_CODE[c.home]?.name ?? c.home}</span>
                 <span>{ago(c.created_at)}{scope === "all" ? ` · runda ${c.round}` : ""}</span>
               </div>

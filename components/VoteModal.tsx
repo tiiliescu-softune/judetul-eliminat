@@ -7,6 +7,7 @@ import { BallotBox, Close, Info } from "./Icons";
 import Turnstile from "./Turnstile";
 import { countyAt } from "@/lib/locate";
 import { saveVoterToken, voterHeaders } from "@/lib/voter-client";
+import { nickEmoji } from "@/lib/animals";
 
 const MAX = 280;
 
@@ -29,6 +30,7 @@ export default function VoteModal({ target, lockedHome, networkHome, turnstileSi
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [nick, setNick] = useState<string | null>(null);
   const ta = useRef<HTMLTextAreaElement>(null);
   const name = COUNTY_BY_CODE[target]?.name ?? target;
 
@@ -99,6 +101,7 @@ export default function VoteModal({ target, lockedHome, networkHome, turnstileSi
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "A apărut o eroare.");
       saveVoterToken(data.voterToken);
+      setNick(typeof data.nick === "string" ? data.nick : null);
       try {
         localStorage.setItem("home-county", home);
       } catch {}
@@ -125,6 +128,12 @@ export default function VoteModal({ target, lockedHome, networkHome, turnstileSi
             <h2 id="vote-title" style={{ marginTop: 16 }}>Votul tău a fost înregistrat!</h2>
             <p className="lead">
               Ai votat ca <b>{name}</b> să iasă din joc. Rezultatul se află la finalul rundei.
+              {nick && (
+                <>
+                  <br />
+                  Pe site apari ca <b>{nickEmoji(nick)} {nick}</b>. Doar tu știi că ești tu.
+                </>
+              )}
             </p>
             <div className="row-btns">
               <Link href={`/comentarii?judet=${target}`} className="btn">Vezi comentariile</Link>

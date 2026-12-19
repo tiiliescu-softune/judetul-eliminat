@@ -429,3 +429,14 @@ select.input { appearance: none; padding-right: 48px;
   .round-pill { padding: 6px 11px; font-size: 15px; gap: 6px; }
   .round-pill svg { width: 17px; height: 17px; }
 }
+
+/* Voter nicknames */
+.avatar-emoji { font-size: 44px; line-height: 1; }
+.who b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.who .you { font-family: var(--body); font-size: 15px; font-weight: 700; color: var(--red); }
+.me-nick { display: block; font-size: 15px; margin-bottom: 6px; }
+.elim-row .quote i { font-style: normal; font-weight: 600; color: #8a8178; }
+@media (max-width: 1020px) { .avatar-emoji { font-size: 34px; } }
+.comment { grid-template-columns: 84px 240px 1fr auto; }
+.who b { font-size: 26px; }
+@media (max-width: 1020px) { .comment { grid-template-columns: 64px 1fr auto; } }

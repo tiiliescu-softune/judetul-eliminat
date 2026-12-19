@@ -8,6 +8,7 @@ import Countdown from "./Countdown";
 import VoteModal from "./VoteModal";
 import { BallotBox, Bulb } from "./Icons";
 import { plural } from "@/lib/format";
+import { nickEmoji } from "@/lib/animals";
 
 export default function HomeClient({
   state, turnstileSiteKey, networkHome,
@@ -84,6 +85,11 @@ export default function HomeClient({
 
             {voted && (
               <div className="voted-box">
+                {state.myNick && (
+                  <span className="me-nick">
+                    {nickEmoji(state.myNick)} Tu ești <b>{state.myNick}</b>
+                  </span>
+                )}
                 ✅ Ai votat în runda asta: <b>{COUNTY_BY_CODE[voted.target]?.name}</b>.{" "}
                 <Link href={`/comentarii?judet=${voted.target}`} style={{ textDecoration: "underline" }}>
                   Vezi ce zic alții
