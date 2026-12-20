@@ -63,6 +63,16 @@ Nu e nevoie de un server care rulează continuu: prima cerere după expirarea un
 
 Cookie-ul servește doar la prevenirea votului dublu, deci e un cookie „strict necesar”, nu unul de urmărire. Merită totuși o frază în pagina de confidențialitate.
 
+## Setările jocului (/admin → Joc)
+
+Intră la **`/admin`** cu parola `ADMIN_TOKEN`. În fila **Joc** poți:
+- seta **durata primei runde** (de exemplu 72 de ore, ca site-ul să se răspândească înainte de prima eliminare) și **durata rundelor următoare** (24 = zilnic);
+- alege **când începe prima rundă** (imediat sau la o dată anume; până atunci site-ul arată „Jocul începe în…”);
+- **muta finalul rundei curente** (o prelungești sau o închei mai devreme);
+- **reseta jocul** (șterge definitiv rundele, voturile și comentariile; cere confirmare scriind RESET).
+
+Setările stau în baza de date (tabelul `settings`); variabilele `ROUND_HOURS`, `FIRST_ROUND_HOURS` și `FIRST_ROUND_START` sunt doar valori implicite.
+
 ## Moderare
 
 Vizitatorii pot raporta orice comentariu (butonul „⚑ Raportează”). Raportările le vezi la **`/admin`**: intri cu parola `ADMIN_TOKEN` (minimum 12 caractere) și, pentru fiecare comentariu raportat, alegi „Ascunde comentariul” sau „E în regulă”. Un comentariu raportat de `REPORTS_TO_HIDE` persoane diferite (implicit 5) e ascuns automat până decizi tu.
