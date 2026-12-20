@@ -3,6 +3,7 @@ import { sql } from "./db";
 import { COMMENT_MAX, FIRST_ROUND_START, LAUGHS_PER_IP, LAUGHS_PER_ROUND, ROUND_MS, VOTES_PER_IP } from "./config";
 import { COUNTIES, COUNTY_BY_CODE } from "./counties";
 import { nicknameFor } from "./nickname";
+import { maskForDisplay, moderateComment } from "./moderation";
 
 export type Round = {
   id: number;
@@ -135,13 +136,22 @@ export async function myHome(voterHash: string | null): Promise<string | null> {
   return v?.home ?? null;
 }
 
-export function cleanComment(raw: unknown): string {
-  if (raw == null) return "";
+/** Validates and filters a comment: rejects links, slurs and personal data; masks swear words. */
+export function cleanComment(raw: unknown): { body: string; masked: boolean } {
+  if (raw == null) return { body: "", masked: false };
   if (typeof raw !== "string") throw new GameError("Comentariu invalid.");
   const body = raw.replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, "").replace(/\s+/g, " ").trim();
   if (body.length > COMMENT_MAX) throw new GameError(`Comentariul poate avea cel mult ${COMMENT_MAX} de caractere.`);
   if (/(https?:\/\/|www\.)/i.test(body)) throw new GameError("Linkurile nu sunt permise în comentarii.");
-  return body;
+  if (!body) return { body: "", masked: false };
+  const m = moderateComment(body);
+  if (!m.ok && m.reason === "personal") {
+    throw new GameError("Comentariile nu pot conține numere de telefon, adrese de email sau CNP-uri.");
+  }
+  if (!m.ok) {
+    throw new GameError("Comentariul conține un cuvânt jignitor la adresa unui grup de oameni. Reformulează, te rog.");
+  }
+  return { body: m.text, masked: m.masked };
 }
 
 export async function castVote(input: {
@@ -150,10 +160,10 @@ export async function castVote(input: {
   comment: unknown;
   voterHash: string;
   ipHash: string;
-}): Promise<{ round: number; home: string; nick: string }> {
+}): Promise<{ round: number; home: string; nick: string; masked: boolean }> {
   const target = String(input.target || "");
   if (!COUNTY_BY_CODE[target]) throw new GameError("Alege un județ valid.");
-  const body = cleanComment(input.comment);
+  const { body, masked } = cleanComment(input.comment);
 
   // The home county is chosen once per browser and then stays fixed.
   const savedHome = await myHome(input.voterHash);
@@ -199,7 +209,7 @@ export async function castVote(input: {
         values (${vote.id}, ${round.id}, ${target}, ${body})`;
     }
   });
-  return { round: round.number, home, nick: nicknameFor(input.voterHash) };
+  return { round: round.number, home, nick: nicknameFor(input.voterHash), masked };
 }
 
 // ---------------------------------------------------------------------------
@@ -253,7 +263,8 @@ export async function listComments(opts: {
   const [{ total }] = await sql<{ total: number }[]>`
     select count(*)::int as total from comments c ${where}`;
   // Replace the author's voter hash with their nickname: the hash never leaves the server.
-  const items: CommentRow[] = rows.map(({ author, ...c }) => ({ ...c, nick: nicknameFor(author) }));
+  // Masking on display too covers comments saved before the filter existed.
+  const items: CommentRow[] = rows.map(({ author, ...c }) => ({ ...c, body: maskForDisplay(c.body), nick: nicknameFor(author) }));
   return { items, total };
 }
 
@@ -404,7 +415,7 @@ export async function bestEliminationComments(): Promise<Record<string, { body: 
     join votes v on v.id = c.vote_id
     where r.eliminated_county is not null and not c.hidden
     order by r.id, c.laughs desc, c.id`;
-  return Object.fromEntries(rows.map((r) => [r.code, { body: r.body, nick: nicknameFor(r.author) }]));
+  return Object.fromEntries(rows.map((r) => [r.code, { body: maskForDisplay(r.body), nick: nicknameFor(r.author) }]));
 }
 
 // ---------------------------------------------------------------------------

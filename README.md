@@ -69,6 +69,8 @@ Vizitatorii pot raporta orice comentariu (butonul „⚑ Raportează”). Raport
 
 Comentariile cu linkuri sunt respinse automat.
 
+**Filtrul de cuvinte** (`lib/moderation-words.ts`): înjurăturile sunt mascate cu steluțe (`p***`), iar comentariile cu cuvinte jignitoare la adresa unor grupuri de oameni sunt respinse, la fel ca cele cu telefon, email sau CNP. Listele se pot extinde; explicațiile sunt în fișier.
+
 ## Date personale și pagini legale
 
 - Paginile **/termeni** (reguli, contact, mulțumiri) și **/confidentialitate** sunt legate din subsolul fiecărei pagini. Completează `OPERATOR_NAME` și `CONTACT_EMAIL` în Vercel; până atunci, paginile afișează un text de completat.

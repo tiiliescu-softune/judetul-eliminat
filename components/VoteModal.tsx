@@ -32,6 +32,7 @@ export default function VoteModal({ target, lockedHome, networkHome, turnstileSi
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [nick, setNick] = useState<string | null>(null);
+  const [masked, setMasked] = useState(false);
   const ta = useRef<HTMLTextAreaElement>(null);
   const name = COUNTY_BY_CODE[target]?.name ?? target;
 
@@ -103,6 +104,7 @@ export default function VoteModal({ target, lockedHome, networkHome, turnstileSi
       if (!res.ok) throw new Error(data.error || "A apărut o eroare.");
       saveVoterToken(data.voterToken);
       setNick(typeof data.nick === "string" ? data.nick : null);
+      setMasked(!!data.masked);
       try {
         localStorage.setItem("home-county", home);
       } catch {}
@@ -133,6 +135,12 @@ export default function VoteModal({ target, lockedHome, networkHome, turnstileSi
                 <>
                   <br />
                   Pe site apari ca <b>{nickEmoji(nick)} {nick}</b>. Doar tu știi că ești tu.
+                </>
+              )}
+              {masked && (
+                <>
+                  <br />
+                  Am pus câteva steluțe pe cuvintele mai tari din motivul tău. 😇
                 </>
               )}
             </p>
