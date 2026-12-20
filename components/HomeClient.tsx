@@ -2,10 +2,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { GameState } from "@/lib/state";
-import { COUNTIES, COUNTIES_SORTED, COUNTY_BY_CODE } from "@/lib/counties";
+import { COUNTIES, COUNTIES_SORTED, COUNTY_BY_CODE, countySlug } from "@/lib/counties";
 import RomaniaMap from "./RomaniaMap";
 import Countdown from "./Countdown";
 import VoteModal from "./VoteModal";
+import ShareButtons from "./ShareButtons";
 import { BallotBox, Bulb } from "./Icons";
 import { plural } from "@/lib/format";
 import { nickEmoji } from "@/lib/animals";
@@ -108,6 +109,11 @@ export default function HomeClient({
                 <Link href={`/comentarii?judet=${voted.target}`} style={{ textDecoration: "underline" }}>
                   Vezi ce zic alții
                 </Link>
+                <ShareButtons
+                  text={`Am votat să iasă ${COUNTY_BY_CODE[voted.target]?.name} din joc 😈 Tu pe cine elimini?`}
+                  path={`/judet/${countySlug(voted.target)}`}
+                  label="Cheamă-ți prietenii"
+                />
               </div>
             )}
 
@@ -116,6 +122,9 @@ export default function HomeClient({
                 <div className="selected-label display">Județul selectat:</div>
                 <div className="selected-name">{county.name}</div>
                 <p className="selected-tag">{county.tagline}</p>
+                <Link href={`/judet/${countySlug(county.code)}`} className="county-page-link">
+                  Pagina județului {county.name} →
+                </Link>
               </>
             ) : (
               <>

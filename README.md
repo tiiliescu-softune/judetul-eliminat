@@ -4,6 +4,7 @@ Joc de umor: în fiecare rundă (o zi, o săptămână – configurabil), vizita
 
 - Votezi cu un motiv opțional (max. 280 de caractere). Cine a votat în rundă poate da 😆 la cel mult 3 comentarii (`LAUGHS_PER_ROUND`); retragerea unui râs îl eliberează.
 - Voturile pe județe rămân secrete până se termină runda.
+- Fiecare județ are pagina lui (`/judet/brasov`), iar linkurile distribuite pe WhatsApp/Facebook au o imagine generată automat cu harta și situația zilei.
 - Totul e anonim: nu există conturi. Nici cookie-ul, nici IP-ul nu sunt stocate în clar.
 - **Anti-fraudă în trei straturi** (vezi mai jos): un vot per browser per rundă, o limită largă per IP și Cloudflare Turnstile împotriva roboților. Nu poți râde la propriul comentariu.
 - Județul de domiciliu se alege la primul vot și rămâne fix, ca statisticile pe județe să fie corecte.

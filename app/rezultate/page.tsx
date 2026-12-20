@@ -7,8 +7,9 @@ import {
   bestEliminationComments, currentRound, eliminatedCounties, eliminators, lastClosedRound, liveSummary, myVote, roundResults,
 } from "@/lib/game";
 import Countdown from "@/components/Countdown";
+import ShareButtons from "@/components/ShareButtons";
 import { readIdentity } from "@/lib/identity";
-import { countyName, COUNTY_BY_CODE } from "@/lib/counties";
+import { countyName, countySlug, COUNTY_BY_CODE, COUNTIES } from "@/lib/counties";
 import { num, pct, plural } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -68,6 +69,13 @@ export default async function ResultsPage() {
               {prevResults.total > 0 && (
                 <RankList rows={prevResults.byTarget} total={prevResults.total} mine={prevMine?.target ?? null} />
               )}
+              {prev.eliminated_county && (
+                <ShareButtons
+                  text={`Runda ${prev.number}: ${countyName(prev.eliminated_county)} a fost eliminat din Ultimul Județ! Au mai rămas ${plural(COUNTIES.length - eliminated.length, "județ", "județe")}. Tu pe cine scoți azi?`}
+                  path={`/judet/${countySlug(prev.eliminated_county)}`}
+                  label="Distribuie rezultatul"
+                />
+              )}
             </>
           ) : (
             round && (
@@ -88,7 +96,7 @@ export default async function ResultsPage() {
                 <div className="elim-row" key={e.round}>
                   <CountyShape code={e.code} />
                   <div>
-                    <b>{countyName(e.code)}</b>
+                    <Link href={`/judet/${countySlug(e.code)}`} className="elim-name"><b>{countyName(e.code)}</b></Link>
                     {byWho[e.round]?.length > 0 && (
                       <span className="by">
                         Eliminat mai ales de {byWho[e.round].slice(0, 3).map((w) => countyName(w.home)).join(", ")}

@@ -61,3 +61,22 @@ export const COUNTIES_SORTED = [...COUNTIES].sort((a, b) =>
 export function countyName(code: string | null | undefined) {
   return (code && COUNTY_BY_CODE[code]?.name) || code || "";
 }
+
+/** URL slug for a county page, e.g. "BV" → "brasov", "CS" → "caras-severin". */
+export function countySlug(code: string): string {
+  const name = COUNTY_BY_CODE[code]?.name ?? code;
+  return name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+const BY_SLUG: Record<string, string> = Object.fromEntries(COUNTIES.map((c) => [countySlug(c.code), c.code]));
+
+/** County code for a slug (also accepts the code itself, e.g. "bv"). */
+export function codeFromSlug(slug: string): string | null {
+  const s = slug.toLowerCase();
+  return BY_SLUG[s] ?? (COUNTY_BY_CODE[s.toUpperCase()] ? s.toUpperCase() : null);
+}

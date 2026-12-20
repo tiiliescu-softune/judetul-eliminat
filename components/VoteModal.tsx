@@ -2,9 +2,10 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { COUNTIES_SORTED, COUNTY_BY_CODE } from "@/lib/counties";
+import { COUNTIES_SORTED, COUNTY_BY_CODE, countySlug } from "@/lib/counties";
 import { BallotBox, Close, Info } from "./Icons";
 import Turnstile from "./Turnstile";
+import ShareButtons from "./ShareButtons";
 import { countyAt } from "@/lib/locate";
 import { saveVoterToken, voterHeaders } from "@/lib/voter-client";
 import { nickEmoji } from "@/lib/animals";
@@ -139,6 +140,13 @@ export default function VoteModal({ target, lockedHome, networkHome, turnstileSi
               <Link href={`/comentarii?judet=${target}`} className="btn">Vezi comentariile</Link>
               <button className="btn btn-ghost" onClick={onClose}>Închide</button>
             </div>
+            <ShareButtons
+              text={`Am votat să iasă ${name} din joc 😈 Tu pe cine elimini?`}
+              path={`/judet/${countySlug(target)}`}
+            />
+            <Link href="/sustine" className="tip-link">
+              ☕ Ți-a plăcut? Dă și la băiatu&apos; de o ciorbă <span aria-hidden>→</span>
+            </Link>
           </>
         ) : (
           <form onSubmit={submit}>

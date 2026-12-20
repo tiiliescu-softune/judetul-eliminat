@@ -454,3 +454,55 @@ select.input { appearance: none; padding-right: 48px;
 .vote-prompt.show { opacity: 1; transform: none; }
 .vote-prompt::before { content: "🎲 "; }
 @media (max-width: 760px) { .vote-prompt { font-size: 26px; line-height: 1.22; margin-bottom: 14px; } }
+
+/* Support / donation */
+.tip-link { display: block; text-align: center; margin-top: 20px; padding: 12px 14px; border-radius: 12px;
+  background: #fff7dc; border: 1.5px solid #f1d27a; font-weight: 600; font-size: 17px; }
+.tip-link:hover { background: #ffefc0; }
+.support-card { max-width: 720px; margin: 0 auto; text-align: center; padding: 40px 36px; }
+.support-emoji { font-size: 72px; line-height: 1; margin-bottom: 10px; }
+.support-card h1 { font-size: clamp(38px, 5vw, 58px); }
+.support-lead { font-size: 19px; margin: 18px auto 26px; max-width: 560px; }
+.support-btn { max-width: 420px; }
+.support-note { color: var(--muted); font-size: 15px; margin: 18px auto 22px; max-width: 520px; }
+
+/* Share buttons */
+.share { margin-top: 22px; }
+.share-label { display: block; font-family: var(--display); font-size: 22px; margin-bottom: 10px; }
+.share-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.share-btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 999px; border: 1.5px solid var(--line);
+  background: #fff; font-weight: 700; font-size: 15px; cursor: pointer; }
+.share-btn:hover { border-color: var(--ink); }
+.share-wa { background: #25d366; border-color: #25d366; color: #fff; }
+.share-wa:hover { background: #1ebe5a; border-color: #1ebe5a; }
+.share-fb { background: #1877f2; border-color: #1877f2; color: #fff; }
+.share-fb:hover { background: #0f66d8; border-color: #0f66d8; }
+.share-native { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+/* County pages */
+.county-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr); gap: 24px; align-items: start; }
+.county-card { padding: 34px 36px; }
+.status-pill { display: inline-block; padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 14px; letter-spacing: 0.02em; }
+.status-pill.in { background: #e3f4e8; color: #1c6b36; }
+.status-pill.out { background: #ece8e3; color: #5f5952; }
+.county-name { font-family: var(--body); font-weight: 800; font-size: clamp(54px, 7vw, 96px); letter-spacing: -0.03em; line-height: 1.02; margin: 12px 0 6px; }
+.county-tag { color: var(--muted); font-size: 19px; margin: 0 0 22px; }
+.county-lead { font-size: 20px; margin: 0 0 18px; }
+.county-quote { margin: 0 0 22px; padding: 16px 20px; background: #fff; border-left: 5px solid var(--red); border-radius: 10px; font-size: 19px; }
+.county-quote cite { font-style: normal; font-weight: 700; color: var(--muted); font-size: 15px; }
+.county-sub { font-size: 28px; margin: 8px 0 12px; }
+.county-who { max-width: 520px; }
+.county-actions .btn { font-size: 22px; }
+.county-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.county-link { padding: 8px 14px; border-radius: 999px; background: #fff; border: 1.5px solid var(--line); font-weight: 600; font-size: 15px; }
+.county-link:hover { border-color: var(--ink); }
+.county-link.gone { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--red); }
+.county-link.current { background: var(--red); border-color: var(--red); color: #fff; }
+.county-page-link { display: inline-block; margin: -14px 0 20px; color: var(--red); font-weight: 700; font-size: 15px; }
+@media (max-width: 1020px) { .county-grid { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .county-card { padding: 22px; } .county-lead { font-size: 18px; } }
+.elim-name:hover b { text-decoration: underline; text-decoration-color: var(--red); }
+.voted-box .share { margin-top: 12px; }
+.voted-box .share-label { font-size: 18px; }
+.voted-box .share-btn { padding: 7px 12px; font-size: 14px; }
+.modal .share { margin-top: 20px; }
