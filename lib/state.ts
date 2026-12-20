@@ -12,6 +12,8 @@ export type GameState = {
   myNick: string | null; // null until this browser has a voter ID
   votesThisRound: number;
   daily: boolean;
+  roundHours: number;
+  firstRoundHours: number;
   gameOver: boolean;
   survivor: string | null;
   serverNow: string;
@@ -37,6 +39,8 @@ export async function gameState(voterHash: string | null): Promise<GameState> {
       ? (await sql<{ n: number }[]>`select count(*)::int as n from votes where round_id = ${round.id}`)[0].n
       : 0,
     daily: (await getSettings()).roundHours === 24,
+    roundHours: (await getSettings()).roundHours,
+    firstRoundHours: (await getSettings()).firstRoundHours,
     gameOver: !round,
     survivor: !round && remaining.length === 1 ? remaining[0].code : null,
     serverNow: new Date().toISOString(),

@@ -11,6 +11,7 @@ import HowItWorks from "./HowItWorks";
 import { GAME_SHARE_TEXT } from "@/lib/share-text";
 import { BallotBox, Bulb } from "./Icons";
 import { plural } from "@/lib/format";
+import { durationText, paceText } from "@/lib/durations";
 import { nickEmoji } from "@/lib/animals";
 import { pickPrompt } from "@/lib/prompts";
 
@@ -36,6 +37,15 @@ export default function HomeClient({
   const voted = state.myVote;
   const remaining = COUNTIES.length - eliminated.size;
   const canVote = !!round && started && !voted;
+
+  // Round 1 can be longer than the others (set in /admin → Joc): say so while it lasts.
+  const firstRoundNote =
+    round?.number === 1 && state.firstRoundHours > state.roundHours ? (
+      <p className="first-round-note">
+        🚀 <b>Prima rundă durează mai mult ({durationText(state.firstRoundHours)})</b>, ca să afle cât mai mulți oameni de
+        joc. Apoi urmează {paceText(state.roundHours)}.
+      </p>
+    ) : null;
 
   // "Cum se joacă" box: shown until the visitor closes it (or has voted before).
   const [showHow, setShowHow] = useState(false);
@@ -115,12 +125,14 @@ export default function HomeClient({
                 <h3>Runda {round.number} se închide în</h3>
                 <Countdown to={round.endsAt} serverNow={state.serverNow} />
                 <p className="countdown-note">Atunci iese din joc județul cu cele mai multe voturi.</p>
+                {firstRoundNote}
               </>
             )}
             {round && !started && (
               <>
                 <h3>Jocul începe în</h3>
                 <Countdown to={round.startsAt} serverNow={state.serverNow} />
+                {firstRoundNote}
               </>
             )}
             {!round && <h3 style={{ marginBottom: 24 }}>Jocul s-a încheiat.</h3>}
