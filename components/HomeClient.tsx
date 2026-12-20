@@ -7,6 +7,7 @@ import RomaniaMap from "./RomaniaMap";
 import Countdown from "./Countdown";
 import VoteModal from "./VoteModal";
 import ShareButtons from "./ShareButtons";
+import HowItWorks from "./HowItWorks";
 import { BallotBox, Bulb } from "./Icons";
 import { plural } from "@/lib/format";
 import { nickEmoji } from "@/lib/animals";
@@ -35,6 +36,22 @@ export default function HomeClient({
   const remaining = COUNTIES.length - eliminated.size;
   const canVote = !!round && started && !voted;
 
+  // "Cum se joacă" box: shown until the visitor closes it (or has voted before).
+  const [showHow, setShowHow] = useState(false);
+  useEffect(() => {
+    let seen = false;
+    try {
+      seen = !!localStorage.getItem("seen-intro");
+    } catch {}
+    if (!seen && !state.myHome && !state.gameOver) setShowHow(true);
+  }, [state.myHome, state.gameOver]);
+  function closeHow() {
+    setShowHow(false);
+    try {
+      localStorage.setItem("seen-intro", "1");
+    } catch {}
+  }
+
   // One random prompt per visit, picked in the browser so auto-refreshes don't change it.
   const [prompt, setPrompt] = useState<string | null>(null);
   useEffect(() => {
@@ -51,6 +68,8 @@ export default function HomeClient({
           <span>Jocul s-a încheiat după {state.eliminated.length} runde. Mulțumim tuturor celor care au votat.</span>
         </div>
       )}
+
+      {showHow && <HowItWorks daily={state.daily} onClose={closeHow} />}
 
       {canVote && (
         <h2 className={"vote-prompt" + (prompt ? " show" : "")} aria-live="polite">
@@ -71,6 +90,9 @@ export default function HomeClient({
             <span><i className="dot out" /> Eliminat ({eliminated.size})</span>
             <span><i className="dot sel" /> Selectat</span>
             {voted && <span><i className="dot mine" /> Votul tău</span>}
+            {!showHow && !state.gameOver && (
+              <button type="button" className="how-link" onClick={() => setShowHow(true)}>❓ Cum se joacă?</button>
+            )}
           </div>
         </section>
 
@@ -80,6 +102,7 @@ export default function HomeClient({
               <>
                 <h3>Runda {round.number} se închide în</h3>
                 <Countdown to={round.endsAt} serverNow={state.serverNow} />
+                <p className="countdown-note">Atunci iese din joc județul cu cele mai multe voturi.</p>
               </>
             )}
             {round && !started && (
@@ -128,9 +151,9 @@ export default function HomeClient({
               </>
             ) : (
               <>
-                <div className="selected-label display">Alege un județ</div>
+                <div className="selected-label display">👆 Apasă pe un județ de pe hartă</div>
                 <p className="selected-tag" style={{ marginTop: 8, marginBottom: 0 }}>
-                  Apasă pe hartă sau alege din listă.
+                  …pe cel pe care l-ai scoate din joc. Sau alege-l din listă:
                 </p>
                 <select
                   className="picker"
@@ -152,7 +175,7 @@ export default function HomeClient({
               onClick={() => setOpen(true)}
             >
               <BallotBox size={36} />
-              {voted ? "Ai votat deja" : "Votează eliminarea"}
+              {voted ? "Ai votat deja" : county ? `Scoate ${county.name} din joc` : "Alege un județ"}
             </button>
           </section>
 
