@@ -70,3 +70,48 @@ export async function ogImage(opts: {
     }
   );
 }
+
+export const STORY_SIZE = { width: 1080, height: 1920 };
+
+/** Vertical Instagram Story image (1080×1920): headline on top, big map, site address at the bottom. */
+export async function storyImage(opts: {
+  kicker: string;
+  title: string;
+  subtitle: string;
+  eliminated: Set<string>;
+  highlight?: string | null;
+  site: string;
+}) {
+  const mapW = 960;
+  const mapH = Math.round((mapW * MAP_HEIGHT) / MAP_WIDTH);
+  return new ImageResponse(
+    (
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#f4efe8", padding: "130px 60px 120px", fontFamily: "Inter, InterExt" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+          <div style={{ display: "flex", fontFamily: "Anton, AntonExt", fontSize: 72, color: "#141414" }}>Ultimul Județ</div>
+          <div style={{ display: "flex", fontFamily: "Anton, AntonExt", fontSize: 28, color: "#d42630", border: "4px solid #d42630", borderRadius: 8, padding: "2px 12px", transform: "rotate(-10deg)" }}>BETA</div>
+        </div>
+        <div style={{ display: "flex", fontSize: 38, color: "#d42630", textTransform: "uppercase", letterSpacing: 1, marginTop: 70 }}>{opts.kicker}</div>
+        <div style={{ display: "flex", fontFamily: "Anton, AntonExt", fontSize: opts.title.length > 22 ? 110 : 132, lineHeight: 1.15, color: "#141414", marginTop: 14 }}>
+          {opts.title}
+        </div>
+        <div style={{ display: "flex", fontSize: 40, color: "#4a443e", marginTop: 28, lineHeight: 1.35 }}>{opts.subtitle}</div>
+        <div style={{ display: "flex", flex: 1, alignItems: "center", justifyContent: "center" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={mapDataUri(opts.eliminated, opts.highlight ?? null)} width={mapW} height={mapH} alt="" />
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
+          <div style={{ display: "flex", background: "#d42630", color: "#fff", borderRadius: 18, padding: "22px 44px", fontFamily: "Anton, AntonExt", fontSize: 54 }}>
+            Votează și tu!
+          </div>
+          <div style={{ display: "flex", fontSize: 40, color: "#141414", fontWeight: 700 }}>{opts.site}</div>
+        </div>
+      </div>
+    ),
+    {
+      ...STORY_SIZE,
+      fonts: await loadFonts(),
+      headers: { "cache-control": "public, max-age=300, s-maxage=300, stale-while-revalidate=600" },
+    }
+  );
+}
