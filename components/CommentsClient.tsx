@@ -6,6 +6,7 @@ import { COUNTIES_SORTED, COUNTY_BY_CODE } from "@/lib/counties";
 import { ago, num, plural } from "@/lib/format";
 import { saveVoterToken, voterHeaders } from "@/lib/voter-client";
 import { nickEmoji } from "@/lib/animals";
+import ReportDialog from "./ReportDialog";
 import { ArrowLeft, Clock, Incognito, Laugh, LaughCircle } from "./Icons";
 
 type Item = {
@@ -29,6 +30,7 @@ export default function CommentsClient({
   initial, county, sort, scope, round, eliminated, votedThisRound, laughBudget, laughsLeft,
 }: Props) {
   const [left, setLeft] = useState(laughsLeft);
+  const [reporting, setReporting] = useState<string | null>(null);
   const router = useRouter();
   const [items, setItems] = useState(initial.items);
   const [loading, setLoading] = useState(false);
@@ -173,6 +175,11 @@ export default function CommentsClient({
                   <Link href={href({ judet: c.target })} className="comment-about">despre {COUNTY_BY_CODE[c.target]?.name}</Link>
                 )}
                 <p className="comment-body">{c.body}</p>
+                {!c.mine && (
+                  <button type="button" className="report-link" onClick={() => setReporting(c.id)}>
+                    ⚑ Raportează
+                  </button>
+                )}
               </div>
               <button
                 className={
@@ -200,6 +207,17 @@ export default function CommentsClient({
         </button>
       )}
       {toast && <div className="toast" role="status">{toast}</div>}
+      {reporting && (
+        <ReportDialog
+          commentId={reporting}
+          onClose={() => setReporting(null)}
+          onDone={(message, autoHidden) => {
+            if (autoHidden) setItems((xs) => xs.filter((c) => c.id !== reporting));
+            setReporting(null);
+            flash(message);
+          }}
+        />
+      )}
     </>
   );
 }

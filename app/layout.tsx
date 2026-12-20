@@ -25,8 +25,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <div className="page">{children}</div>
         <IdentitySync hasCookie={await hasVoterCookie()} />
         <footer className="site-footer">
-          Joc de umor, fără nicio intenție reală. Voturile și comentariile sunt anonime.{" "}
-          <Link href="/sustine" className="footer-tip">🍲 Dă și la băiatu&apos; de o ciorbă</Link>
+          <p>
+            Joc de umor, fără nicio intenție reală. Voturile și comentariile sunt anonime.{" "}
+            <Link href="/sustine" className="footer-tip">🍲 Dă și la băiatu&apos; de o ciorbă</Link>
+          </p>
+          <nav className="footer-links" aria-label="Informații">
+            <Link href="/termeni">Termeni, reguli și contact</Link>
+            <Link href="/confidentialitate">Confidențialitate</Link>
+            <Link href="/judet/bucuresti">Toate județele</Link>
+          </nav>
         </footer>
       </body>
     </html>

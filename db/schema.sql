@@ -67,6 +67,28 @@ create unique index if not exists votes_round_voter_uq on votes (round_id, voter
 create unique index if not exists laughs_comment_voter_uq on laughs (comment_id, voter_hash);
 create index if not exists laughs_comment_ip_idx on laughs (comment_id, ip_hash);
 
+-- Reports of comments ("Raportează"), required for user content under the EU Digital Services Act.
+create table if not exists reports (
+  id          bigserial primary key,
+  comment_id  bigint not null references comments(id) on delete cascade,
+  voter_hash  text not null,          -- who reported (pseudonymous), one report per comment each
+  reason      text not null,
+  details     text not null default '' check (char_length(details) <= 500),
+  status      text not null default 'open' check (status in ('open', 'dismissed', 'actioned')),
+  created_at  timestamptz not null default now(),
+  unique (comment_id, voter_hash)
+);
+create index if not exists reports_open_idx on reports (created_at desc) where status = 'open';
+alter table comments add column if not exists hidden_reason text;
+
+-- Data minimisation: the IP hash is only needed while a round is open (per-IP cap).
+-- The app clears it when a round closes; this catches rounds closed before that existed.
+update votes v set ip_hash = 'purged'
+from rounds r where v.round_id = r.id and r.closed_at is not null and v.ip_hash <> 'purged';
+update laughs l set ip_hash = 'purged'
+from comments c join rounds r on r.id = c.round_id
+where l.comment_id = c.id and r.closed_at is not null and l.ip_hash <> 'purged';
+
 -- Supabase: these tables are only accessed from the server with the
 -- connection string, so lock them away from the public REST API.
 alter table rounds   enable row level security;
@@ -74,3 +96,4 @@ alter table voters   enable row level security;
 alter table votes    enable row level security;
 alter table comments enable row level security;
 alter table laughs   enable row level security;
+alter table reports  enable row level security;

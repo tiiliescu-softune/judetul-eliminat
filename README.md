@@ -65,13 +65,15 @@ Cookie-ul servește doar la prevenirea votului dublu, deci e un cookie „strict
 
 ## Moderare
 
-Ascunde un comentariu nepotrivit (ID-ul îl găsești în tabelul `comments` din Supabase):
-
-```bash
-curl -X DELETE -H "Authorization: Bearer $ADMIN_TOKEN" https://site-ul-tau.ro/api/admin/comments/123
-```
+Vizitatorii pot raporta orice comentariu (butonul „⚑ Raportează”). Raportările le vezi la **`/admin`**: intri cu parola `ADMIN_TOKEN` (minimum 12 caractere) și, pentru fiecare comentariu raportat, alegi „Ascunde comentariul” sau „E în regulă”. Un comentariu raportat de `REPORTS_TO_HIDE` persoane diferite (implicit 5) e ascuns automat până decizi tu.
 
 Comentariile cu linkuri sunt respinse automat.
+
+## Date personale și pagini legale
+
+- Paginile **/termeni** (reguli, contact, mulțumiri) și **/confidentialitate** sunt legate din subsolul fiecărei pagini. Completează `OPERATOR_NAME` și `CONTACT_EMAIL` în Vercel; până atunci, paginile afișează un text de completat.
+- Hash-urile IP sunt șterse automat când se închide o rundă.
+- Politica promite ștergerea datelor de joc la cel mult 6 luni după final. Când e cazul, rulează în Supabase: `truncate reports, laughs, comments, votes, voters cascade;` (păstrează `rounds` dacă vrei istoricul eliminărilor).
 
 ## Limitări de știut
 

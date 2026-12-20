@@ -73,6 +73,11 @@ async function advance(): Promise<Round | null> {
         eliminated_county = ${winner?.target_county ?? null},
         total_votes = ${total}
       where id = ${open.id}`;
+    // Data minimisation: IP hashes were only needed for the per-IP cap while the round was open.
+    await tx`update votes set ip_hash = 'purged' where round_id = ${open.id}`;
+    await tx`
+      update laughs l set ip_hash = 'purged' from comments c
+      where l.comment_id = c.id and c.round_id = ${open.id}`;
 
     if ((await eliminatedCount(tx)) >= COUNTIES.length - 1) return null; // game over
     return openRound(tx, open.number + 1, open.ends_at);
@@ -309,7 +314,7 @@ export async function toggleLaugh(commentId: string, voterHash: string, ipHash: 
 }
 
 export async function hideComment(commentId: string) {
-  await sql`update comments set hidden = true where id = ${commentId}`;
+  await sql`update comments set hidden = true, hidden_reason = 'ascuns de moderator' where id = ${commentId}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -400,4 +405,106 @@ export async function bestEliminationComments(): Promise<Record<string, { body: 
     where r.eliminated_county is not null and not c.hidden
     order by r.id, c.laughs desc, c.id`;
   return Object.fromEntries(rows.map((r) => [r.code, { body: r.body, nick: nicknameFor(r.author) }]));
+}
+
+// ---------------------------------------------------------------------------
+// Reports and moderation (EU Digital Services Act: "notice and action")
+// ---------------------------------------------------------------------------
+
+export const REPORT_REASONS: Record<string, string> = {
+  insulte: "Insulte sau hărțuire",
+  ura: "Ură sau discriminare față de un grup de oameni",
+  amenintari: "Amenințări sau violență",
+  date: "Date personale despre cineva",
+  spam: "Spam sau reclamă",
+  altceva: "Altceva ilegal sau nepotrivit",
+};
+
+/** Reports from different voters that hide a comment automatically until a moderator looks at it. */
+const REPORTS_TO_HIDE = Math.max(2, Number(process.env.REPORTS_TO_HIDE || 5));
+
+export async function reportComment(input: { commentId: string; voterHash: string; reason: unknown; details: unknown }) {
+  if (!/^\d+$/.test(input.commentId)) throw new GameError("Comentariu inexistent.", 404);
+  const reason = String(input.reason || "");
+  if (!REPORT_REASONS[reason]) throw new GameError("Alege motivul raportării.");
+  const details = typeof input.details === "string" ? input.details.replace(/\s+/g, " ").trim().slice(0, 500) : "";
+
+  return sql.begin(async (tx) => {
+    const [c] = await tx<{ owner: string; hidden: boolean }[]>`
+      select v.voter_hash as owner, c.hidden from comments c join votes v on v.id = c.vote_id
+      where c.id = ${input.commentId} for update of c`;
+    if (!c) throw new GameError("Comentariu inexistent.", 404);
+    if (c.owner === input.voterHash) throw new GameError("Nu îți poți raporta propriul comentariu.", 403);
+
+    const [{ recent }] = await tx<{ recent: number }[]>`
+      select count(*)::int as recent from reports
+      where voter_hash = ${input.voterHash} and created_at > now() - interval '1 day'`;
+    if (recent >= 20) throw new GameError("Ai trimis multe raportări azi. Încearcă mâine.", 429);
+
+    const added = await tx`
+      insert into reports (comment_id, voter_hash, reason, details)
+      values (${input.commentId}, ${input.voterHash}, ${reason}, ${details})
+      on conflict (comment_id, voter_hash) do nothing returning 1`;
+    if (added.length === 0) throw new GameError("Ai raportat deja acest comentariu. Mulțumim!", 409);
+
+    const [{ n }] = await tx<{ n: number }[]>`
+      select count(*)::int as n from reports where comment_id = ${input.commentId} and status <> 'dismissed'`;
+    let autoHidden = false;
+    if (!c.hidden && n >= REPORTS_TO_HIDE) {
+      await tx`
+        update comments set hidden = true, hidden_reason = ${`ascuns automat după ${n} raportări`}
+        where id = ${input.commentId}`;
+      autoHidden = true;
+    }
+    return { ok: true, autoHidden };
+  });
+}
+
+export type ReportedComment = {
+  id: string;
+  body: string;
+  nick: string;
+  target: string;
+  round: number;
+  hidden: boolean;
+  hiddenReason: string | null;
+  reports: number;
+  reasons: string[];
+  details: string[];
+  lastReport: Date;
+};
+
+/** Comments with open reports, most reported first (for the moderation page). */
+export async function openReports(): Promise<ReportedComment[]> {
+  const rows = await sql<(Omit<ReportedComment, "nick"> & { author: string })[]>`
+    select c.id::text as id, c.body, c.target_county as target, r.number as round, c.hidden,
+      c.hidden_reason as "hiddenReason", v.voter_hash as author,
+      count(rp.*)::int as reports,
+      array_agg(distinct rp.reason) as reasons,
+      array_remove(array_agg(rp.details), '') as details,
+      max(rp.created_at) as "lastReport"
+    from reports rp
+    join comments c on c.id = rp.comment_id
+    join votes v on v.id = c.vote_id
+    join rounds r on r.id = c.round_id
+    where rp.status = 'open'
+    group by c.id, r.number, v.voter_hash
+    order by reports desc, "lastReport" desc
+    limit 200`;
+  return rows.map(({ author, ...r }) => ({ ...r, nick: nicknameFor(author) }));
+}
+
+/** Moderator decision on a reported comment. */
+export async function moderate(commentId: string, action: "hide" | "dismiss" | "restore") {
+  if (!/^\d+$/.test(commentId)) throw new GameError("Comentariu inexistent.", 404);
+  await sql.begin(async (tx) => {
+    if (action === "hide") {
+      await tx`update comments set hidden = true, hidden_reason = 'ascuns de moderator' where id = ${commentId}`;
+      await tx`update reports set status = 'actioned' where comment_id = ${commentId} and status = 'open'`;
+    } else {
+      // dismiss: reports were unfounded; restore: also un-hide an auto-hidden comment
+      await tx`update comments set hidden = false, hidden_reason = null where id = ${commentId}`;
+      await tx`update reports set status = 'dismissed' where comment_id = ${commentId} and status = 'open'`;
+    }
+  });
 }
