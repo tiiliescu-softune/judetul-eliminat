@@ -7,9 +7,12 @@ import { currentRound } from "@/lib/game";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Susține Ultimul Județ" };
 
+/** Default donation link; the REVOLUT_LINK setting can override it. */
+const DEFAULT_REVOLUT_LINK = "https://revolut.me/tudorcww";
+
 /** Only a revolut.me address is accepted, so a typo in the setting can't send people elsewhere. */
 function revolutLink(): string | null {
-  const raw = (process.env.REVOLUT_LINK || "").trim();
+  const raw = (process.env.REVOLUT_LINK || DEFAULT_REVOLUT_LINK).trim();
   try {
     const u = new URL(raw);
     return u.protocol === "https:" && u.hostname === "revolut.me" && u.pathname.length > 1 ? u.toString() : null;
