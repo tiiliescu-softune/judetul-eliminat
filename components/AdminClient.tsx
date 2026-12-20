@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { countyName } from "@/lib/counties";
 import { ago } from "@/lib/format";
+import AdminGame from "./AdminGame";
 
 type Item = {
   id: string; body: string; nick: string; target: string; round: number; hidden: boolean;
@@ -21,6 +22,12 @@ export default function AdminClient() {
   const [items, setItems] = useState<Item[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [tab, setTab] = useState<"joc" | "raportari">("joc");
+  const logout = useCallback(() => {
+    sessionStorage.removeItem(KEY);
+    setToken("");
+    setItems(null);
+  }, []);
 
   const load = useCallback(async (t: string) => {
     setError(null);
@@ -82,10 +89,25 @@ export default function AdminClient() {
   return (
     <section className="card admin-card">
       <div className="admin-head">
-        <h1>Comentarii raportate</h1>
+        <h1>Administrare</h1>
+        <div className="admin-tools">
+          <button className="btn btn-ghost btn-sm" onClick={logout}>Ieși</button>
+        </div>
+      </div>
+      <div className="seg admin-tabs" role="tablist">
+        <button className={tab === "joc" ? "on" : ""} onClick={() => setTab("joc")} role="tab" aria-selected={tab === "joc"}>Joc</button>
+        <button className={tab === "raportari" ? "on" : ""} onClick={() => setTab("raportari")} role="tab" aria-selected={tab === "raportari"}>
+          Raportări{items && items.length ? ` (${items.length})` : ""}
+        </button>
+      </div>
+      {tab === "joc" ? (
+        <AdminGame token={token} onUnauthorized={logout} />
+      ) : (
+      <>
+      <div className="admin-head">
+        <h2 className="admin-sub">Comentarii raportate</h2>
         <div className="admin-tools">
           <button className="btn btn-ghost btn-sm" onClick={() => load(token)}>Reîncarcă</button>
-          <button className="btn btn-ghost btn-sm" onClick={() => { sessionStorage.removeItem(KEY); setToken(""); setItems(null); }}>Ieși</button>
         </div>
       </div>
       {error && <p className="error">{error}</p>}
@@ -118,6 +140,8 @@ export default function AdminClient() {
             </article>
           ))}
         </div>
+      )}
+      </>
       )}
       <p className="hint" style={{ marginTop: 20 }}><Link href="/">← Înapoi la site</Link></p>
     </section>

@@ -1,5 +1,5 @@
 import { sql } from "./db";
-import { ROUND_HOURS } from "./config";
+import { getSettings } from "./settings";
 import { nicknameFor } from "./nickname";
 import { currentRound, eliminatedCounties, myHome, myVote, type Eliminated, type MyVote } from "./game";
 import { COUNTIES } from "./counties";
@@ -36,7 +36,7 @@ export async function gameState(voterHash: string | null): Promise<GameState> {
     votesThisRound: round
       ? (await sql<{ n: number }[]>`select count(*)::int as n from votes where round_id = ${round.id}`)[0].n
       : 0,
-    daily: ROUND_HOURS === 24,
+    daily: (await getSettings()).roundHours === 24,
     gameOver: !round,
     survivor: !round && remaining.length === 1 ? remaining[0].code : null,
     serverNow: new Date().toISOString(),

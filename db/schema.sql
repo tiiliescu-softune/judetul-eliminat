@@ -89,6 +89,12 @@ update laughs l set ip_hash = 'purged'
 from comments c join rounds r on r.id = c.round_id
 where l.comment_id = c.id and r.closed_at is not null and l.ip_hash <> 'purged';
 
+-- Game settings edited from /admin (round lengths, first round start). Values are JSON.
+create table if not exists settings (
+  key   text primary key,
+  value text not null
+);
+
 -- Supabase: these tables are only accessed from the server with the
 -- connection string, so lock them away from the public REST API.
 alter table rounds   enable row level security;
@@ -97,3 +103,4 @@ alter table votes    enable row level security;
 alter table comments enable row level security;
 alter table laughs   enable row level security;
 alter table reports  enable row level security;
+alter table settings enable row level security;

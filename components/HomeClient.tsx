@@ -8,6 +8,7 @@ import Countdown from "./Countdown";
 import VoteModal from "./VoteModal";
 import ShareButtons from "./ShareButtons";
 import HowItWorks from "./HowItWorks";
+import { GAME_SHARE_TEXT } from "@/lib/share-text";
 import { BallotBox, Bulb } from "./Icons";
 import { plural } from "@/lib/format";
 import { nickEmoji } from "@/lib/animals";
@@ -199,6 +200,10 @@ export default function HomeClient({
               </div>
             </section>
           )}
+
+          <section className="card invite-card">
+            <ShareButtons text={GAME_SHARE_TEXT} path="/" label="📣 Cheamă-ți prietenii la joc" />
+          </section>
         </aside>
       </div>
 

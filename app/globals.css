@@ -615,3 +615,31 @@ select.input { appearance: none; padding-right: 48px;
   .how-close { padding: 5px 10px; font-size: 13px; }
 }
 .how-anchor { scroll-margin-top: 12px; outline: none; }
+
+/* General "share the game" */
+.invite-card { padding: 20px 24px 22px; }
+.invite-card .share { margin-top: 0; }
+.invite-card .share-label { font-size: 26px; }
+.footer-share { display: flex; justify-content: center; margin: 4px 0 14px; }
+.footer-share .share { margin-top: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.footer-share .share-label { font-family: var(--body); font-size: 14px; font-weight: 700; margin: 0; color: var(--muted); }
+.footer-share .share-btn { padding: 6px 12px; font-size: 13px; }
+
+/* Admin: game controls */
+.admin-tabs { margin-bottom: 18px; width: fit-content; }
+.admin-tabs button { font-size: 22px; padding: 10px 22px; }
+.admin-sub { font-size: 28px; }
+.admin-game { display: grid; gap: 16px; }
+.admin-box { background: #fff; border: 1.5px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+.admin-box h2 { font-size: 26px; margin-bottom: 10px; }
+.admin-box p { margin: 0 0 8px; }
+.admin-form { display: grid; gap: 14px; max-width: 560px; }
+.admin-form label, .admin-form fieldset { display: grid; gap: 6px; font-weight: 600; }
+.admin-form fieldset { border: 0; padding: 0; margin: 0; }
+.admin-form legend { font-weight: 600; margin-bottom: 6px; }
+.admin-form .hint { font-weight: 400; }
+.admin-check { display: flex !important; align-items: center; gap: 8px; font-weight: 500 !important; }
+.admin-check input { width: 18px; height: 18px; accent-color: var(--red); }
+.admin-form .btn { justify-self: start; }
+.admin-ok { background: #e3f4e8; color: #1c6b36; border-radius: 10px; padding: 10px 14px; font-weight: 600; margin: 0; }
+.admin-danger { border-color: #f4b9be; background: #fff8f8; }

@@ -1,6 +1,7 @@
 import type postgres from "postgres";
 import { sql } from "./db";
-import { COMMENT_MAX, FIRST_ROUND_START, LAUGHS_PER_IP, LAUGHS_PER_ROUND, ROUND_MS, VOTES_PER_IP } from "./config";
+import { COMMENT_MAX, LAUGHS_PER_IP, LAUGHS_PER_ROUND, VOTES_PER_IP } from "./config";
+import { getSettings } from "./settings";
 import { COUNTIES, COUNTY_BY_CODE } from "./counties";
 import { nicknameFor } from "./nickname";
 import { maskForDisplay, moderateComment } from "./moderation";
@@ -52,7 +53,8 @@ async function advance(): Promise<Round | null> {
     if (!open) {
       const [last] = await tx<Round[]>`select * from rounds order by number desc limit 1`;
       if (!last) {
-        const start = FIRST_ROUND_START ? new Date(FIRST_ROUND_START) : new Date();
+        const { firstRoundStart } = await getSettings(tx);
+        const start = firstRoundStart ? new Date(firstRoundStart) : new Date();
         return openRound(tx, 1, start, true);
       }
       if ((await eliminatedCount(tx)) >= COUNTIES.length - 1) return null; // game over
@@ -91,15 +93,22 @@ async function eliminatedCount(tx: Tx) {
   return n;
 }
 
-async function openRound(tx: Tx, number: number, from: Date, allowFuture = false) {
+/** Length of a round in ms: round 1 can be longer than the others (see /admin → Joc). */
+export async function roundLengthMs(tx: postgres.TransactionSql, number: number) {
+  const s = await getSettings(tx);
+  return Math.round((number === 1 ? s.firstRoundHours : s.roundHours) * 3600 * 1000);
+}
+
+async function openRound(tx: postgres.TransactionSql, number: number, from: Date, allowFuture = false) {
+  const length = await roundLengthMs(tx, number);
   let start = from.getTime();
   const now = Date.now();
   // If the site sat idle for several periods, skip ahead but stay on the same schedule.
-  if (start + ROUND_MS <= now) start += Math.floor((now - start) / ROUND_MS) * ROUND_MS;
+  if (start + length <= now) start += Math.floor((now - start) / length) * length;
   if (!allowFuture && start > now) start = now;
   const [r] = await tx<Round[]>`
     insert into rounds (number, starts_at, ends_at)
-    values (${number}, ${new Date(start)}, ${new Date(start + ROUND_MS)})
+    values (${number}, ${new Date(start)}, ${new Date(start + length)})
     returning *`;
   return r;
 }

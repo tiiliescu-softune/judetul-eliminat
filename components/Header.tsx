@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { Logo, Trophy } from "./Icons";
-import { tagline } from "@/lib/config";
+import { getSettings, taglineFor } from "@/lib/settings";
 import Nav from "./Nav";
 
-export default function Header({ round, gameOver }: { round: number | null; gameOver?: boolean }) {
+export default async function Header({ round, gameOver }: { round: number | null; gameOver?: boolean }) {
   return (
     <>
       <header className="site-header">
@@ -13,7 +13,7 @@ export default function Header({ round, gameOver }: { round: number | null; game
           <span className="beta-stamp" aria-label="versiune beta">Beta</span>
         </Link>
         <p className="brand-tagline">
-          {tagline()}
+          {taglineFor((await getSettings()).roundHours)}
           <br />
           România mai veselă.
         </p>
