@@ -38,6 +38,15 @@ export default function HomeClient({
 
   // "Cum se joacă" box: shown until the visitor closes it (or has voted before).
   const [showHow, setShowHow] = useState(false);
+  const howRef = useRef<HTMLDivElement>(null);
+  function openHow() {
+    setShowHow(true);
+    // wait for the box to render, then bring it into view
+    setTimeout(() => {
+      howRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      howRef.current?.focus({ preventScroll: true });
+    }, 50);
+  }
   useEffect(() => {
     let seen = false;
     try {
@@ -69,7 +78,9 @@ export default function HomeClient({
         </div>
       )}
 
-      {showHow && <HowItWorks daily={state.daily} onClose={closeHow} />}
+      <div ref={howRef} tabIndex={-1} className="how-anchor">
+        {showHow && <HowItWorks daily={state.daily} onClose={closeHow} />}
+      </div>
 
       {canVote && (
         <h2 className={"vote-prompt" + (prompt ? " show" : "")} aria-live="polite">
@@ -91,7 +102,7 @@ export default function HomeClient({
             <span><i className="dot sel" /> Selectat</span>
             {voted && <span><i className="dot mine" /> Votul tău</span>}
             {!showHow && !state.gameOver && (
-              <button type="button" className="how-link" onClick={() => setShowHow(true)}>❓ Cum se joacă?</button>
+              <button type="button" className="how-link" onClick={openHow}>❓ Cum se joacă?</button>
             )}
           </div>
         </section>

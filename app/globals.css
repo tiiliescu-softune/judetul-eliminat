@@ -614,3 +614,4 @@ select.input { appearance: none; padding-right: 48px;
   .how-steps b { font-size: 15px; line-height: 1.15; }
   .how-close { padding: 5px 10px; font-size: 13px; }
 }
+.how-anchor { scroll-margin-top: 12px; outline: none; }
