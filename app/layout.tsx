@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: "Ultimul Județ – votează ce județ iese din joc",
   description: "Un joc de umor: în fiecare rundă, România votează un județ care iese din joc. Vot anonim, cu motiv.",
-  openGraph: { title: "Ultimul Județ", description: "Votează ce județ iese din joc. Ultimul rămas câștigă. România mai veselă.", locale: "ro_RO" },
+  openGraph: { title: "Ultimul Județ", description: "Un județ pe rundă. România mai veselă.", locale: "ro_RO" },
 };
 
 export const viewport: Viewport = { themeColor: "#f4efe8" };
