@@ -17,9 +17,18 @@ export default function Header({ round, gameOver }: { round: number | null; game
           <br />
           România mai veselă.
         </p>
-        <div className="round-pill">
-          <Trophy size={26} />
-          <span className="display-sm">{gameOver ? "Final" : round ? `Runda ${round}` : "Începe curând"}</span>
+        <div className="header-right">
+          <Link href="/sustine" className="tip-pill" title="Dă și la băiatu' de o ciorbă">
+            <span aria-hidden>🍲</span>
+            <span className="tip-pill-text display-sm">O ciorbă</span>
+            <span className="sr-only">Susține jocul</span>
+          </Link>
+          <div className="round-pill">
+            <Trophy size={26} />
+            <span className="display-sm">
+              {gameOver ? "Final" : round ? (<><span className="round-word">Runda </span>{round}</>) : "Începe curând"}
+            </span>
+          </div>
         </div>
       </header>
       <Nav />

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Link from "next/link";
 import "@fontsource/anton/400.css";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
@@ -24,7 +25,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <div className="page">{children}</div>
         <IdentitySync hasCookie={await hasVoterCookie()} />
         <footer className="site-footer">
-          Joc de umor, fără nicio intenție reală. Voturile și comentariile sunt anonime.
+          Joc de umor, fără nicio intenție reală. Voturile și comentariile sunt anonime.{" "}
+          <Link href="/sustine" className="footer-tip">🍲 Dă și la băiatu&apos; de o ciorbă</Link>
         </footer>
       </body>
     </html>
