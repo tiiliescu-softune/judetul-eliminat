@@ -1,8 +1,9 @@
 import { COUNTIES, countyName } from "./counties";
 import { currentRound, eliminatedCounties } from "./game";
 import { plural } from "./format";
+import { getSettings } from "./settings";
 
-/** What the site-wide share preview says right now. */
+/** What the site-wide share preview says: the game itself, not a specific county. */
 export async function siteHeadline() {
   const [round, eliminated] = await Promise.all([currentRound(), eliminatedCounties()]);
   const gone = new Set(eliminated.map((e) => e.code));
@@ -18,19 +19,11 @@ export async function siteHeadline() {
       highlight: survivor,
     };
   }
-  if (last) {
-    return {
-      kicker: `Runda ${last.round}`,
-      title: `${countyName(last.code)} a fost eliminat!`,
-      subtitle: `Au mai rămas ${plural(remaining, "județ", "județe")}. Tu pe cine scoți din joc azi?`,
-      eliminated: gone,
-      highlight: last.code,
-    };
-  }
+  // General preview for the whole game: never names a county (county pages have their own).
   return {
-    kicker: "Joc nou",
+    kicker: last ? `Runda ${round.number} · ${plural(remaining, "județ", "județe")} în joc` : "Joc nou",
     title: "Ce județ iese din joc?",
-    subtitle: "Votează în fiecare zi județul pe care l-ai scoate din România. Ultimul rămas câștigă.",
+    subtitle: `În fiecare ${(await getSettings()).roundHours === 24 ? "zi" : "rundă"}, România votează un județ care dispare de pe hartă. Ultimul rămas câștigă.`,
     eliminated: gone,
     highlight: null,
   };
