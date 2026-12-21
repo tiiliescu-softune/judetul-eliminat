@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Header from "@/components/Header";
 import AutoRefresh from "@/components/AutoRefresh";
@@ -14,6 +15,12 @@ import { countyName, countySlug, COUNTY_BY_CODE, COUNTIES } from "@/lib/counties
 import { num, pct, plural } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Rezultate – Ultimul Județ",
+  description: "Ce județe au ieșit din joc, cine le-a eliminat și cu ce motive. Rezultatele fiecărei runde din Ultimul Județ.",
+  alternates: { canonical: "/rezultate" },
+};
 
 export default async function ResultsPage() {
   const { voterHash } = await readIdentity();
@@ -43,7 +50,7 @@ export default async function ResultsPage() {
 
       <div className="results-grid">
         <section className="card">
-          <h2>Voturi pe județe</h2>
+          <h1 className="results-h1">Voturi pe județe</h1>
           {round && (
             <div className="locked-box">
               <div className="locked-title display-sm">🔒 Voturile rundei {round.number} sunt secrete până la final</div>

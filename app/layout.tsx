@@ -15,7 +15,27 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: "Ultimul Județ – votează ce județ iese din joc",
   description: "Un joc de umor: în fiecare rundă, România votează un județ care iese din joc. Vot anonim, cu motiv.",
-  openGraph: { title: "Ultimul Județ", description: "Votează ce județ iese din joc. Ultimul rămas câștigă. România mai veselă.", locale: "ro_RO" },
+  applicationName: "Ultimul Județ",
+  keywords: ["Ultimul Județ", "joc județe", "județele României", "vot județ", "joc de umor", "România", "hartă județe"],
+  openGraph: {
+    title: "Ultimul Județ",
+    description: "Votează ce județ iese din joc. Ultimul rămas câștigă. România mai veselă.",
+    locale: "ro_RO",
+    siteName: "Ultimul Județ",
+    type: "website",
+  },
+  twitter: { card: "summary_large_image" },
+};
+
+// Tells search engines the site's name (shown above the result instead of the bare domain).
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Ultimul Județ",
+  alternateName: "ultimuljudet.ro",
+  url: `${siteUrl()}/`,
+  inLanguage: "ro-RO",
+  description: "Un joc de umor: în fiecare rundă, România votează un județ care iese din joc. Ultimul rămas câștigă.",
 };
 
 export const viewport: Viewport = { themeColor: "#f4efe8" };
@@ -24,6 +44,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="ro">
       <body>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <div className="page">{children}</div>
         <IdentitySync hasCookie={await hasVoterCookie()} />
         <footer className="site-footer">

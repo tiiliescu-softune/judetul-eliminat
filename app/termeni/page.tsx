@@ -6,7 +6,7 @@ import { currentRound } from "@/lib/game";
 import { LEGAL_UPDATED } from "@/lib/legal";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Termeni, reguli și contact – Ultimul Județ" };
+export const metadata: Metadata = { title: "Termeni, reguli și contact – Ultimul Județ", description: "Regulile jocului Ultimul Județ: cum se votează, cum se decide egalitatea, moderare și contact.", alternates: { canonical: "/termeni" } };
 
 const AUTO_HIDE = Math.max(2, Number(process.env.REPORTS_TO_HIDE || 5));
 

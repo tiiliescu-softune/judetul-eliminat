@@ -5,7 +5,7 @@ import DonateButton from "@/components/DonateButton";
 import { currentRound } from "@/lib/game";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Susține Ultimul Județ" };
+export const metadata: Metadata = { title: "Susține Ultimul Județ", description: "Ți-a plăcut jocul? Dă-i băiatului o ciorbă. Donații pentru serverul Ultimul Județ.", alternates: { canonical: "/sustine" } };
 
 /** Default donation link; the REVOLUT_LINK setting can override it. */
 const DEFAULT_REVOLUT_LINK = "https://revolut.me/tudorcww";

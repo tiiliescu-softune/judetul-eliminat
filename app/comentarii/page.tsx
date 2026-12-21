@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Header from "@/components/Header";
 import CommentsClient from "@/components/CommentsClient";
 import { currentRound, eliminatedCounties, laughsLeft, listComments, myVote } from "@/lib/game";
@@ -6,6 +7,13 @@ import { readIdentity } from "@/lib/identity";
 import { COUNTY_BY_CODE } from "@/lib/counties";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Cele mai amuzante motive – Ultimul Județ",
+  description: "De ce vor românii să scoată un județ din joc? Cele mai amuzante motive, votate cu 😆.",
+  // Filter/sort variants (?judet=…&sort=…) all point to the main page so they don't compete in search.
+  alternates: { canonical: "/comentarii" },
+};
 
 type SP = Promise<{ judet?: string; sort?: string; scope?: string }>;
 

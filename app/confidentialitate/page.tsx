@@ -6,7 +6,7 @@ import { currentRound } from "@/lib/game";
 import { LEGAL_UPDATED } from "@/lib/legal";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Politica de confidențialitate – Ultimul Județ" };
+export const metadata: Metadata = { title: "Politica de confidențialitate – Ultimul Județ", description: "Ce date folosește Ultimul Județ, de ce și cât timp le păstrăm.", alternates: { canonical: "/confidentialitate" } };
 
 export default async function PrivacyPage() {
   const round = await currentRound();

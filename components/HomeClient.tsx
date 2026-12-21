@@ -82,6 +82,7 @@ export default function HomeClient({
 
   return (
     <>
+      <h1 className="sr-only">Ultimul Județ – joc în care România votează ce județ iese din joc</h1>
       {state.gameOver && state.survivor && (
         <div className="banner banner-win">
           <span className="display">🏆 {COUNTY_BY_CODE[state.survivor].name} a rămas ultimul în joc!</span>
