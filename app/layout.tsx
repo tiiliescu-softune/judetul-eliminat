@@ -8,8 +8,6 @@ import "./globals.css";
 import IdentitySync from "@/components/IdentitySync";
 import { hasVoterCookie } from "@/lib/identity";
 import { siteUrl } from "@/lib/site";
-import ShareButtons from "@/components/ShareButtons";
-import { GAME_SHARE_TEXT } from "@/lib/share-text";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -52,9 +50,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             Joc de umor, fără nicio intenție reală. Voturile și comentariile sunt anonime.{" "}
             <Link href="/sustine" className="footer-tip">🍲 Dă și la băiatu&apos; de o ciorbă</Link>
           </p>
-          <div className="footer-share">
-            <ShareButtons text={GAME_SHARE_TEXT} path="/" label="Distribuie jocul" />
-          </div>
           <nav className="footer-links" aria-label="Informații">
             <Link href="/termeni">Termeni, reguli și contact</Link>
             <Link href="/confidentialitate">Confidențialitate</Link>
