@@ -8,6 +8,7 @@ import {
 } from "@/lib/game";
 import Countdown from "@/components/Countdown";
 import ShareButtons from "@/components/ShareButtons";
+import TieNote from "@/components/TieNote";
 import { readIdentity } from "@/lib/identity";
 import { countyName, countySlug, COUNTY_BY_CODE, COUNTIES } from "@/lib/counties";
 import { num, pct, plural } from "@/lib/format";
@@ -66,6 +67,15 @@ export default async function ResultsPage() {
                 {prev.eliminated_county ? <>A ieșit din joc: <b>{countyName(prev.eliminated_county)}</b> · </> : "Nimeni nu a fost eliminat · "}
                 {plural(prevResults.total, "vot", "voturi")}
               </p>
+              {prev.eliminated_county && prev.tie_counties && prev.tie_counties.length > 1 && (
+                <TieNote
+                  eliminated={prev.eliminated_county}
+                  counties={prev.tie_counties}
+                  how={prev.tie_break}
+                  votes={prev.tie_votes}
+                  laughs={prev.tie_laughs}
+                />
+              )}
               {prevResults.total > 0 && (
                 <RankList rows={prevResults.byTarget} total={prevResults.total} mine={prevMine?.target ?? null} />
               )}

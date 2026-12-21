@@ -52,6 +52,10 @@ export default async function TermsPage() {
           Votul e anonim, unul pe rundă pentru fiecare browser, cu o limită pe rețea. Ne rezervăm dreptul de a anula voturile
           automate sau abuzive. Rezultatele sunt cele afișate pe site la închiderea rundei.
         </p>
+        <p>
+          Iese din joc județul cu cele mai multe voturi. La egalitate, iese județul care are, în acea rundă, comentariul cu
+          cele mai multe 😆. Dacă și acolo e egalitate, iese județul care a ajuns primul la acel număr de voturi.
+        </p>
 
         <h2>Donații</h2>
         <p>

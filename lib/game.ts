@@ -14,6 +14,10 @@ export type Round = {
   closed_at: Date | null;
   eliminated_county: string | null;
   total_votes: number | null;
+  tie_counties: string[] | null;
+  tie_break: "laughs" | "first" | null;
+  tie_votes: number | null;
+  tie_laughs: number | null;
 };
 
 /** Error with a message that is safe to show to the user (Romanian). */
@@ -63,18 +67,29 @@ async function advance(): Promise<Round | null> {
 
     if (open.ends_at.getTime() > Date.now()) return open; // another request already advanced
 
-    // Close the expired round. Tie-break: the county that reached the top count first.
-    const [winner] = await tx<{ target_county: string }[]>`
-      select target_county from votes where round_id = ${open.id}
-      group by target_county
-      order by count(*) desc, max(created_at) asc
-      limit 1`;
-    const [{ total }] = await tx<{ total: number }[]>`
-      select count(*)::int as total from votes where round_id = ${open.id}`;
+    // Close the expired round. Most votes is eliminated. Ties are broken by:
+    //   1. the county whose single best comment (this round, not hidden) got the most 😆;
+    //   2. then the county that reached the top vote count first.
+    const ranking = await tx<{ code: string; votes: number; best: number }[]>`
+      select v.target_county as code, count(*)::int as votes,
+        coalesce((select max(c.laughs) from comments c
+                  where c.round_id = ${open.id} and c.target_county = v.target_county and not c.hidden), 0)::int as best
+      from votes v where v.round_id = ${open.id}
+      group by v.target_county
+      order by votes desc, best desc, max(v.created_at) asc`;
+    const winner = ranking[0];
+    const tied = winner ? ranking.filter((r) => r.votes === winner.votes) : [];
+    const isTie = tied.length > 1;
+    const tieBreak = !isTie ? null : tied.filter((r) => r.best === winner.best).length === 1 ? "laughs" : "first";
+    const total = ranking.reduce((s, r) => s + r.votes, 0);
     await tx`
       update rounds set closed_at = now(),
-        eliminated_county = ${winner?.target_county ?? null},
-        total_votes = ${total}
+        eliminated_county = ${winner?.code ?? null},
+        total_votes = ${total},
+        tie_counties = ${isTie ? tied.map((r) => r.code) : null},
+        tie_break = ${tieBreak},
+        tie_votes = ${isTie ? winner.votes : null},
+        tie_laughs = ${isTie ? winner.best : null}
       where id = ${open.id}`;
     // Data minimisation: IP hashes were only needed for the per-IP cap while the round was open.
     await tx`update votes set ip_hash = 'purged' where round_id = ${open.id}`;

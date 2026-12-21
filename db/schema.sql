@@ -89,6 +89,12 @@ update laughs l set ip_hash = 'purged'
 from comments c join rounds r on r.id = c.round_id
 where l.comment_id = c.id and r.closed_at is not null and l.ip_hash <> 'purged';
 
+-- How a tie for most votes was decided (filled when the round closes).
+alter table rounds add column if not exists tie_counties text[];  -- all counties tied for most votes
+alter table rounds add column if not exists tie_break text;       -- 'laughs' or 'first'
+alter table rounds add column if not exists tie_votes int;        -- the tied vote count
+alter table rounds add column if not exists tie_laughs int;       -- 😆 on the eliminated county's best comment
+
 -- Game settings edited from /admin (round lengths, first round start). Values are JSON.
 create table if not exists settings (
   key   text primary key,
