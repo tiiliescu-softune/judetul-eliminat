@@ -6,3 +6,12 @@ export function siteUrl(): string {
   if (vercel) return `https://${vercel}`;
   return "http://localhost:3000";
 }
+
+/**
+ * The game's Facebook page. Override with FACEBOOK_PAGE_URL; set it to "" to hide the link.
+ */
+export function facebookPageUrl(): string | null {
+  const v = process.env.FACEBOOK_PAGE_URL;
+  if (v !== undefined) return v.trim() || null;
+  return "https://www.facebook.com/ultimuljudet/";
+}

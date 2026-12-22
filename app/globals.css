@@ -648,3 +648,7 @@ select.input { appearance: none; padding-right: 48px;
 .first-round-note { background: #fff7dc; border: 1.5px solid #f1d27a; border-radius: 12px; padding: 10px 14px; margin: -4px 0 18px; font-size: 15px; line-height: 1.45; }
 
 .tie-note { background: #fff7dc; border: 1.5px solid #f1d27a; border-radius: 12px; padding: 10px 14px; margin: -8px 0 18px; font-size: 15px; line-height: 1.45; }
+
+/* Facebook page link in the footer */
+.footer-fb { display: inline-flex; align-items: center; gap: 8px; margin: 2px auto 12px; padding: 7px 14px; border-radius: 999px; background: #1877f2; color: #fff; font-weight: 600; font-size: 15px; text-decoration: none; }
+.footer-fb:hover { background: #0f63d1; }
