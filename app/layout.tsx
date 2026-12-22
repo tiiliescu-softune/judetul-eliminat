@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import Link from "next/link";
 import "@fontsource/anton/400.css";
 import "@fontsource/inter/400.css";
@@ -66,6 +67,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Link href="/judet/bucuresti">Toate județele</Link>
           </nav>
         </footer>
+        {/* Vercel Web Analytics: cookieless visit counts (see /confidentialitate). */}
+        <Analytics />
       </body>
     </html>
   );

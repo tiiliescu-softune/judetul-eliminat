@@ -53,6 +53,11 @@ export default async function PrivacyPage() {
             din browser ca să deosebească oamenii de roboți.
           </li>
           <li>
+            <b>Statistici de vizitare</b> prin Vercel Web Analytics: câte vizite are fiecare pagină, din ce țară, de pe ce
+            tip de dispozitiv și de unde ai venit (de exemplu, Facebook). Nu folosește cookie-uri și nu te urmărește de la o
+            zi la alta sau pe alte site-uri. Le folosim doar ca să vedem cum merge jocul.
+          </li>
+          <li>
             <b>Donațiile</b> se fac pe pagina Revolut. Nu primim și nu păstrăm datele cardului tău.
           </li>
         </ul>
@@ -78,7 +83,7 @@ export default async function PrivacyPage() {
 
         <h2>Cine ne ajută</h2>
         <p>
-          Vercel (găzduirea site-ului), Supabase (baza de date, în centrul de date din Frankfurt), Cloudflare (verificarea
+          Vercel (găzduirea site-ului și statisticile de vizitare), Supabase (baza de date, în centrul de date din Frankfurt), Cloudflare (verificarea
           anti-robot) și Revolut (doar dacă alegi să donezi). Acești furnizori prelucrează datele în numele nostru, pe baza
           contractelor lor standard de prelucrare a datelor.
         </p>
