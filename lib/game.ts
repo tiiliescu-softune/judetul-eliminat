@@ -1,5 +1,6 @@
 import type postgres from "postgres";
 import { sql } from "./db";
+import { schedulePendingRoundPosts } from "./facebook";
 import { COMMENT_MAX, LAUGHS_PER_IP, LAUGHS_PER_ROUND, VOTES_PER_IP } from "./config";
 import { getSettings } from "./settings";
 import { COUNTIES, COUNTY_BY_CODE } from "./counties";
@@ -43,7 +44,9 @@ export async function currentRound(): Promise<Round | null> {
   const [open] = await sql<Round[]>`
     select * from rounds where closed_at is null order by number desc limit 1`;
   if (open && open.ends_at.getTime() > Date.now()) return open;
-  return advance();
+  const next = await advance();
+  schedulePendingRoundPosts(); // a round may have just closed → post it on Facebook (after the response)
+  return next;
 }
 
 async function advance(): Promise<Round | null> {

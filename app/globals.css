@@ -652,3 +652,11 @@ select.input { appearance: none; padding-right: 48px;
 /* Facebook page link in the footer */
 .footer-fb { display: inline-flex; align-items: center; gap: 8px; margin: 2px auto 12px; padding: 7px 14px; border-radius: 999px; background: #1877f2; color: #fff; font-weight: 600; font-size: 15px; text-decoration: none; }
 .footer-fb:hover { background: #0f63d1; }
+
+/* Admin → Facebook posts */
+.fb-rounds { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+.fb-rounds li { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 6px; }
+.fb-actions { display: inline-flex; gap: 14px; }
+.fb-err { color: #b3261e; }
+.fb-preview { white-space: pre-wrap; background: #f6f3ee; border-radius: 10px; padding: 12px 14px; font: inherit; font-size: 15px; margin: 10px 0 0; }
+.fb-actions .link-btn { margin: 0; }

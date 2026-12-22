@@ -95,6 +95,13 @@ alter table rounds add column if not exists tie_break text;       -- 'laughs' or
 alter table rounds add column if not exists tie_votes int;        -- the tied vote count
 alter table rounds add column if not exists tie_laughs int;       -- 😆 on the eliminated county's best comment
 
+-- Automatic Facebook post for each closed round (see lib/facebook.ts).
+alter table rounds add column if not exists fb_post_id text;
+alter table rounds add column if not exists fb_posted_at timestamptz;
+alter table rounds add column if not exists fb_attempts int not null default 0;
+alter table rounds add column if not exists fb_error text;
+alter table rounds add column if not exists fb_claimed_at timestamptz;
+
 -- Game settings edited from /admin (round lengths, first round start). Values are JSON.
 create table if not exists settings (
   key   text primary key,

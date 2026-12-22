@@ -6,6 +6,10 @@ type Overview = {
   round: { number: number; startsAt: string; endsAt: string; votes: number } | null;
   counts: { rounds: number; votes: number; comments: number; voters: number; eliminated: number };
   serverNow: string;
+  facebook: {
+    configured: boolean;
+    rounds: { number: number; county: string | null; postId: string | null; error: string | null; attempts: number }[];
+  };
 };
 
 const fmt = new Intl.DateTimeFormat("ro-RO", {
@@ -34,6 +38,17 @@ export default function AdminGame({ token, onUnauthorized }: { token: string; on
   const [confirm, setConfirm] = useState("");
   const [alsoVoters, setAlsoVoters] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [preview, setPreview] = useState<{ round: number; text: string } | null>(null);
+
+  async function showPreview(round: number) {
+    const res = await fetch("/api/admin/game", {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({ action: "fb-preview", round }),
+    });
+    const d = await res.json().catch(() => ({}));
+    setPreview({ round, text: d.post ? `${d.post.message}\n\n🔗 ${d.post.link}` : "Nimic de postat: nimeni n-a votat în runda asta." });
+  }
 
   const load = useCallback(async () => {
     const res = await fetch("/api/admin/game", { headers: { authorization: `Bearer ${token}` } });
@@ -150,6 +165,53 @@ export default function AdminGame({ token, onUnauthorized }: { token: string; on
           </form>
         </section>
       )}
+
+      <section className="admin-box">
+        <h2>Postări pe Facebook</h2>
+        {data.facebook.configured ? (
+          <p>✅ Conectat. Când se încheie o rundă, pagina de Facebook primește automat o postare cu rezultatul.</p>
+        ) : (
+          <p>
+            ⚪ Neconectat. Adaugă <code>FACEBOOK_PAGE_ID</code> și <code>FACEBOOK_PAGE_TOKEN</code> în Vercel → Settings →
+            Environment Variables, apoi redeploy.
+          </p>
+        )}
+        {data.facebook.rounds.length > 0 && (
+          <ul className="fb-rounds">
+            {data.facebook.rounds.map((r) => (
+              <li key={r.number}>
+                <span>
+                  <b>Runda {r.number}</b>
+                  {r.county ? ` · ${r.county}` : " · fără voturi"} ·{" "}
+                  {r.postId ? (
+                    <a href={`https://www.facebook.com/${r.postId}`} target="_blank" rel="noopener noreferrer">postat ✓</a>
+                  ) : r.error ? (
+                    <span className="fb-err" title={r.error}>eroare: {r.error}</span>
+                  ) : (
+                    <span className="muted">nepostat</span>
+                  )}
+                </span>
+                <span className="fb-actions">
+                  {r.county && (
+                    <button type="button" className="link-btn" onClick={() => showPreview(r.number)}>Previzualizează</button>
+                  )}
+                  {r.county && !r.postId && data.facebook.configured && (
+                    <button
+                      type="button"
+                      className="link-btn"
+                      disabled={busy}
+                      onClick={() => post({ action: "fb-post", round: r.number }, `Runda ${r.number} a fost postată pe Facebook.`)}
+                    >
+                      Postează acum
+                    </button>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {preview && <pre className="fb-preview">{preview.text}</pre>}
+      </section>
 
       <section className="admin-box admin-danger">
         <h2>Resetează jocul</h2>

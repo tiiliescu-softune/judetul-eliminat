@@ -1,4 +1,5 @@
 import { currentRound } from "@/lib/game";
+import { publishPendingRoundPosts } from "@/lib/facebook";
 import { json, handleError } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +16,7 @@ export async function GET(req: Request) {
   }
   try {
     const r = await currentRound();
+    await publishPendingRoundPosts(); // also retries a Facebook post that failed earlier
     return json({ ok: true, round: r?.number ?? null });
   } catch (e) {
     return handleError(e);

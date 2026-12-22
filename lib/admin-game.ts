@@ -1,5 +1,7 @@
 import { sql } from "./db";
 import { GameError, currentRound, type Round } from "./game";
+import { facebookConfigured } from "./facebook";
+import { countyName } from "./counties";
 import { getSettings, saveSettings, clearSettingsCache, type GameSettings } from "./settings";
 
 const LOCK = 717171; // same lock that opens/closes rounds, so admin changes never race it
@@ -16,8 +18,12 @@ export async function gameOverview() {
   const roundVotes = round
     ? (await sql<{ n: number }[]>`select count(*)::int as n from votes where round_id = ${round.id}`)[0].n
     : 0;
+  const fbRounds = await sql<{ number: number; county: string | null; postId: string | null; error: string | null; attempts: number }[]>`
+    select number, eliminated_county as county, fb_post_id as "postId", fb_error as error, fb_attempts as attempts
+    from rounds where closed_at is not null order by number desc limit 5`;
   return {
     settings,
+    facebook: { configured: facebookConfigured(), rounds: fbRounds.map((r) => ({ ...r, county: r.county && countyName(r.county) })) },
     round: round && { number: round.number, startsAt: round.starts_at, endsAt: round.ends_at, votes: roundVotes },
     counts,
     serverNow: new Date(),
