@@ -46,7 +46,6 @@ export async function ogImage(opts: {
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 560, paddingRight: 24 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
             <div style={{ display: "flex", fontFamily: "Anton, AntonExt", fontSize: 44, color: "#141414" }}>Ultimul Județ</div>
-            <div style={{ display: "flex", fontFamily: "Anton, AntonExt", fontSize: 18, color: "#d42630", border: "3px solid #d42630", borderRadius: 6, padding: "2px 8px", transform: "rotate(-10deg)" }}>BETA</div>
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ display: "flex", fontSize: 26, color: "#d42630", textTransform: "uppercase", letterSpacing: 1 }}>{opts.kicker}</div>

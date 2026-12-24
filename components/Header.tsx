@@ -10,7 +10,6 @@ export default async function Header({ round, gameOver }: { round: number | null
         <Link href="/" className="brand" aria-label="Ultimul Județ – acasă">
           <Logo size={88} />
           <span className="brand-title display">Ultimul Județ</span>
-          <span className="beta-stamp" aria-label="versiune beta">Beta</span>
         </Link>
         <p className="brand-tagline">
           {taglineFor((await getSettings()).roundHours)}
