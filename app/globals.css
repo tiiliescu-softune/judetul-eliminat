@@ -146,7 +146,11 @@ button:disabled { cursor: not-allowed; }
 .dot.mine { background: #f8d977; }
 
 .countdown-card h3 { font-size: clamp(28px, 2.6vw, 40px); }
-.countdown { font-family: var(--display); color: var(--red); font-size: clamp(64px, 7.4vw, 112px); line-height: 1; margin: 14px 0 24px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.countdown-card { container-type: inline-size; }
+/* Sized to the card, not the window, so it always fits on one line (≈3.4em wide, ≈4.1em with days). */
+.countdown { font-family: var(--display); color: var(--red); font-size: min(112px, 28cqi); line-height: 1; margin: 14px 0 24px; letter-spacing: -0.01em; white-space: nowrap; }
+.countdown.has-days { font-size: min(104px, 23.5cqi); }
+.cd-digit { display: inline-block; width: 0.49em; text-align: center; }
 .countdown .days { font-size: 0.55em; margin-right: 0.15em; }
 .hr { border: 0; border-top: 1.5px solid var(--line); margin: 0 0 24px; }
 .selected-label { font-size: 30px; }

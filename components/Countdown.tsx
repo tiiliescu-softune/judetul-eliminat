@@ -31,9 +31,23 @@ export default function Countdown({ to, serverNow }: { to: string; serverNow: st
   const mm = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
   const ss = String(s % 60).padStart(2, "0");
   return (
-    <div className="countdown" role="timer" aria-live="off">
-      {d > 0 && <span className="days">{d}z</span>}
-      {hh}:{mm}:{ss}
+    <div className={d > 0 ? "countdown has-days" : "countdown"} role="timer" aria-live="off" aria-label={`${d > 0 ? `${d} zile ` : ""}${hh}:${mm}:${ss}`}>
+      {d > 0 && <span className="days">{digits(String(d))}z</span>}
+      {digits(`${hh}:${mm}:${ss}`)}
     </div>
+  );
+}
+
+/**
+ * Each digit sits in a fixed-width cell: the display font has a narrower "1", so without this
+ * the timer changes width every second and makes the column around it jump.
+ */
+function digits(text: string) {
+  return text.split("").map((ch, i) =>
+    ch >= "0" && ch <= "9" ? (
+      <span key={i} className="cd-digit" aria-hidden="true">{ch}</span>
+    ) : (
+      <span key={i} aria-hidden="true">{ch}</span>
+    ),
   );
 }
