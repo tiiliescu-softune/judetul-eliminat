@@ -38,11 +38,13 @@ export default function HomeClient({
   const remaining = COUNTIES.length - eliminated.size;
   const canVote = !!round && started && !voted;
 
-  // Round 1 can be longer than the others (set in /admin → Joc): say so while it lasts.
+  // Round 1 can be longer than the others: say so while it lasts. Uses the round's real length
+  // (so it also works when the end was moved by hand in /admin), not just the setting.
+  const firstRoundHours = round ? Math.round((Date.parse(round.endsAt) - Date.parse(round.startsAt)) / 3_600_000) : 0;
   const firstRoundNote =
-    round?.number === 1 && state.firstRoundHours > state.roundHours ? (
+    round?.number === 1 && firstRoundHours > state.roundHours ? (
       <p className="first-round-note">
-        🚀 <b>Prima rundă durează mai mult ({durationText(state.firstRoundHours)})</b>, ca să afle cât mai mulți oameni de
+        🚀 <b>Prima rundă durează mai mult ({durationText(firstRoundHours)})</b>, ca să afle cât mai mulți oameni de
         joc. Apoi urmează {paceText(state.roundHours)}.
       </p>
     ) : null;
